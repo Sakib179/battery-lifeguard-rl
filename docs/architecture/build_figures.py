@@ -41,12 +41,16 @@ matplotlib.rcParams.update({
 
 
 class Figure:
-    def __init__(self, number, section, title, subtitle, source):
-        self.fig = plt.figure(figsize=(WIDTH / 100, HEIGHT / 100), dpi=100, facecolor=BACKGROUND)
+    def __init__(self, number=None, section=None, title=None, subtitle=None, source=None, *,
+                 size=(WIDTH, HEIGHT), background=BACKGROUND):
+        self.width, self.height = size
+        self.fig = plt.figure(figsize=(self.width / 100, self.height / 100), dpi=100, facecolor=background)
         self.ax = self.fig.add_axes((0, 0, 1, 1))
-        self.ax.set(xlim=(0, WIDTH), ylim=(HEIGHT, 0))
+        self.ax.set(xlim=(0, self.width), ylim=(self.height, 0))
         self.ax.set_axis_off()
         self.text_bounds = []
+        if title is None:
+            return
 
         self.ax.add_patch(Rectangle((0, 0), WIDTH, 7, color=INK, linewidth=0))
         self.ax.add_patch(Rectangle((0, 0), 315, 7, color=COLORS["model"][0], linewidth=0))
@@ -80,7 +84,7 @@ class Figure:
         self.ax.plot(xs, ys, color=color, lw=width, ls=(0, (4, 3)) if dashed else "-",
                      solid_capstyle="round", zorder=2)
 
-    def arrow(self, points, *, color=ARROW, dashed=False):
+    def arrow(self, points, *, color=ARROW, dashed=False, width=1.65, head=14):
         # Round the corners of orthogonal paths while keeping the arrow aligned to the final segment.
         verts, codes = [points[0]], [PlotPath.MOVETO]
         for prev, point, following in zip(points, points[1:], points[2:]):
@@ -96,7 +100,7 @@ class Figure:
         verts.append(points[-1])
         codes.append(PlotPath.LINETO)
         self.ax.add_patch(FancyArrowPatch(path=PlotPath(verts, codes), arrowstyle="-|>",
-                                         mutation_scale=14, color=color, lw=1.65,
+                                         mutation_scale=head, color=color, lw=width,
                                          linestyle=(0, (4, 3)) if dashed else "-", zorder=2.4))
 
     def caption(self, x, y, label, kind, *, width):
@@ -148,32 +152,41 @@ class Figure:
                 raise ValueError(f"{obj.get_text()!r} is {box.width:.1f}px wide, limit {max_width}px")
             if max_height is not None and box.height > max_height:
                 raise ValueError(f"{obj.get_text()!r} is {box.height:.1f}px high, limit {max_height}px")
-            if not (0 <= box.x0 <= box.x1 <= WIDTH and 0 <= box.y0 <= box.y1 <= HEIGHT):
+            if not (0 <= box.x0 <= box.x1 <= self.width and 0 <= box.y0 <= box.y1 <= self.height):
                 raise ValueError(f"{obj.get_text()!r} falls outside the figure")
 
 
 def overall():
-    f = Figure(1, "Overview", "LifeGuard-RL system architecture",
-               "Recorded battery measurements support two research paths and three ways to inspect their saved outputs.",
-               "Sources  ·  Notebooks 01–23  /  Saved benchmark exports  /  Streamlit, MLflow and static dashboard loaders")
-    f.section(62, 193, "Battery health and life forecasting", "model")
-    f.row(222, 151, (
-        ("data", "Recorded input", "XJTU battery records", ["2C and 3C charge cycles", "Voltage, current and capacity", "23 cells from one battery design"]),
-        ("data", "Preparation", "Features and labels", ["Available charge and discharge", "Capacity-based SOH", "Verified 80% end-of-life label"]),
-        ("model", "Held-out forecasts", "Health and life models", ["Current SOH from charge data", "Rolling SOH and RUL updates", "Fixed-anchor SOH curves"]),
-        ("evidence", "Notebook outputs", "SOH and RUL results", ["Held-out predictions and labels", "Average and largest errors", "Per-battery trajectories"]),
-    ))
-    f.section(62, 407, "Charging and discharging decisions", "control")
-    f.row(436, 151, (
-        ("data", "Recorded input", "Operating protocols", ["MIT–BIT randomized charging", "XJTU Random Walk discharge", "Energy and reference tests"]),
-        ("model", "Digital twins", "Transition simulators", ["Charging time and delivered Wh", "Reference-test SOH and Wh", "Calibrated on training batteries"]),
-        ("control", "Controller benchmarks", "Matched policy trials", ["Fixed and learned baselines", "Shared start and energy target", "Supported operating actions"]),
-        ("evidence", "Selected controllers", "MPC and Lookahead", ["Charging · fixed-budget MPC", "Discharging · Original Lookahead", "Policy scores are simulated"]),
-    ))
-    f.ribbon(62, 650, 1316, "serve", "Saved notebook outputs",
-             "Streamlit replays selected cases  ·  MLflow compares experiment metrics and artifacts  ·  Static dashboard exposes detailed study views")
-    f.line([(1384, 297.5), (1402, 297.5), (1402, 511.5), (1384, 511.5)], COLORS["evidence"][0], 1.45)
-    f.arrow([(1402, 511.5), (1402, 680), (1385, 680)], color=COLORS["evidence"][0])
+    f = Figure(size=(1050, 286), background=WHITE)
+    ink = "#252525"
+    box_height = 84
+
+    def label_box(x, y, width, label):
+        f.ax.add_patch(Rectangle((x, y), width, box_height, facecolor=WHITE,
+                                 edgecolor=ink, lw=0.8, zorder=3))
+        f.text(x + width / 2, y + 20, label, 11.4, color=ink, align="center",
+               max_width=width - 16, max_height=box_height - 30)
+
+    boxes = ((27, 190), (269, 190), (511, 205))
+    rows = (
+        (49, "Battery health forecasting", ("XJTU 2C and 3C\ncycling records",
+                                            "Cycle features and\nend-of-life labels",
+                                            "SOH and RUL\nforecasting")),
+        (173, "Charging and discharge control", ("MIT–BIT charging\nXJTU discharge",
+                                                 "Battery transition\nmodels",
+                                                 "Charging MPC\nDischarge Lookahead")),
+    )
+    for y, title, labels in rows:
+        f.text(boxes[0][0], y - 26, title, 10.6, color=ink, weight="bold")
+        for (x, width), label in zip(boxes, labels, strict=True):
+            label_box(x, y, width, label)
+        mid = y + box_height / 2
+        for (start, width), (end, _) in zip(boxes, boxes[1:]):
+            f.arrow([(start + width + 2, mid), (end - 2, mid)], color=ink, width=0.8, head=9)
+
+    label_box(806, 111, 217, "Saved results\nStreamlit and MLflow")
+    f.line([(716, 91), (761, 91), (761, 215), (716, 215)], ink, 0.8)
+    f.arrow([(761, 153), (804, 153)], color=ink, width=0.8, head=9)
     return f
 
 
@@ -390,13 +403,16 @@ def main():
         for stem, build in FIGURES:
             figure = build()
             figure.validate()
-            pdf.savefig(figure.fig, facecolor=BACKGROUND)
+            background = figure.fig.get_facecolor()
+            pdf.savefig(figure.fig, facecolor=background)
             svg = svg_dir / f"{stem}.svg"
-            figure.fig.savefig(svg, facecolor=BACKGROUND,
+            figure.fig.savefig(svg, facecolor=background,
                                metadata={"Date": None, "Title": stem[3:].replace("-", " ").title()})
             portable_svg = svg.read_text(encoding="utf-8").replace("'DejaVu Sans';", "'DejaVu Sans', Arial, sans-serif;")
+            if build is overall:
+                portable_svg = "\n".join(line.rstrip() for line in portable_svg.splitlines()) + "\n"
             svg.write_text(portable_svg, encoding="utf-8")
-            figure.fig.savefig(png_dir / f"{stem}.png", dpi=200, facecolor=BACKGROUND)
+            figure.fig.savefig(png_dir / f"{stem}.png", dpi=200, facecolor=background)
             plt.close(figure.fig)
 
 
