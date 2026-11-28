@@ -1,6 +1,9 @@
 # LifeGuard-RL
 
-**Battery health forecasting and energy-constrained control**
+Sakib Rayhan Yeasin\
+Trainee ID: 1000128462
+
+**Energy-Constrained Charging and Discharging with Battery Health Forecasts**
 
 LifeGuard-RL estimates battery state of health (SOH) and remaining useful life (RUL), then compares charging and discharging decisions at a defined energy target. The capstone uses XJTU records from BatteryLife v12 for health, lifetime, and discharge studies, and MIT–BIT v3 records for adaptive charging. [System architecture](docs/architecture/svg/01-system-architecture.svg) · [Original research agenda](README_LifeGuard_RL.md)
 
