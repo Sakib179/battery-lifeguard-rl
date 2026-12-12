@@ -1,0 +1,55 @@
+task,unit,charge_rate,window,model,metric,error,batteries,eligible_rows,paired_rows,coverage_pct
+Current SOH,pp,All,Full curve,Notebook 24 CC–CV,MAE,0.11656205563328269,23,6937,6937,100.0
+Current SOH,pp,All,Full curve,Notebook 24 CC–CV,Worst 10% mean,0.4241667345696809,23,6937,6937,100.0
+Current SOH,pp,All,Full curve,Notebook 24 CC–CV,Maximum,3.1240297778108044,23,6937,6937,100.0
+Current SOH,pp,All,Full curve,Fixed rule replay,MAE,0.10294348451832598,23,6937,6937,100.0
+Current SOH,pp,All,Full curve,Fixed rule replay,Worst 10% mean,0.3425499784837837,23,6937,6937,100.0
+Current SOH,pp,All,Full curve,Fixed rule replay,Maximum,2.274247047475612,23,6937,6937,100.0
+Current SOH,pp,All,Last 20,Notebook 24 CC–CV,MAE,0.14698665102713332,23,460,460,100.0
+Current SOH,pp,All,Last 20,Notebook 24 CC–CV,Worst 10% mean,0.4787207158109989,23,460,460,100.0
+Current SOH,pp,All,Last 20,Notebook 24 CC–CV,Maximum,2.274247047475612,23,460,460,100.0
+Current SOH,pp,All,Last 20,Fixed rule replay,MAE,0.14067057956082954,23,460,460,100.0
+Current SOH,pp,All,Last 20,Fixed rule replay,Worst 10% mean,0.4701898067014124,23,460,460,100.0
+Current SOH,pp,All,Last 20,Fixed rule replay,Maximum,2.274247047475612,23,460,460,100.0
+Current SOH,pp,All,SOH ≤82%,Notebook 24 CC–CV,MAE,0.17641425967465166,23,262,262,100.0
+Current SOH,pp,All,SOH ≤82%,Notebook 24 CC–CV,Worst 10% mean,0.4285553880648986,23,262,262,100.0
+Current SOH,pp,All,SOH ≤82%,Notebook 24 CC–CV,Maximum,2.274247047475612,23,262,262,100.0
+Current SOH,pp,All,SOH ≤82%,Fixed rule replay,MAE,0.1730596942936752,23,262,262,100.0
+Current SOH,pp,All,SOH ≤82%,Fixed rule replay,Worst 10% mean,0.41748970896568,23,262,262,100.0
+Current SOH,pp,All,SOH ≤82%,Fixed rule replay,Maximum,2.274247047475612,23,262,262,100.0
+Current SOH,pp,2C,Full curve,Notebook 24 CC–CV,MAE,0.07281070673350201,8,3210,3210,100.0
+Current SOH,pp,2C,Full curve,Notebook 24 CC–CV,Worst 10% mean,0.20504347197757167,8,3210,3210,100.0
+Current SOH,pp,2C,Full curve,Notebook 24 CC–CV,Maximum,2.274247047475612,8,3210,3210,100.0
+Current SOH,pp,2C,Full curve,Fixed rule replay,MAE,0.05919796989460827,8,3210,3210,100.0
+Current SOH,pp,2C,Full curve,Fixed rule replay,Worst 10% mean,0.18724835495598902,8,3210,3210,100.0
+Current SOH,pp,2C,Full curve,Fixed rule replay,Maximum,2.274247047475612,8,3210,3210,100.0
+Current SOH,pp,2C,Last 20,Notebook 24 CC–CV,MAE,0.10598956128314355,8,160,160,100.0
+Current SOH,pp,2C,Last 20,Notebook 24 CC–CV,Worst 10% mean,0.46383053337292335,8,160,160,100.0
+Current SOH,pp,2C,Last 20,Notebook 24 CC–CV,Maximum,2.274247047475612,8,160,160,100.0
+Current SOH,pp,2C,Last 20,Fixed rule replay,MAE,0.10249289564890222,8,160,160,100.0
+Current SOH,pp,2C,Last 20,Fixed rule replay,Worst 10% mean,0.4606964028077716,8,160,160,100.0
+Current SOH,pp,2C,Last 20,Fixed rule replay,Maximum,2.274247047475612,8,160,160,100.0
+Current SOH,pp,2C,SOH ≤82%,Notebook 24 CC–CV,MAE,0.21463114051101762,8,143,143,100.0
+Current SOH,pp,2C,SOH ≤82%,Notebook 24 CC–CV,Worst 10% mean,0.36373184422652777,8,143,143,100.0
+Current SOH,pp,2C,SOH ≤82%,Notebook 24 CC–CV,Maximum,2.274247047475612,8,143,143,100.0
+Current SOH,pp,2C,SOH ≤82%,Fixed rule replay,MAE,0.2119718746632399,8,143,143,100.0
+Current SOH,pp,2C,SOH ≤82%,Fixed rule replay,Worst 10% mean,0.363160184087612,8,143,143,100.0
+Current SOH,pp,2C,SOH ≤82%,Fixed rule replay,Maximum,2.274247047475612,8,143,143,100.0
+Current SOH,pp,3C,Full curve,Notebook 24 CC–CV,MAE,0.1398961083798324,15,3727,3727,100.0
+Current SOH,pp,3C,Full curve,Notebook 24 CC–CV,Worst 10% mean,0.5722535998722287,15,3727,3727,100.0
+Current SOH,pp,3C,Full curve,Notebook 24 CC–CV,Maximum,3.1240297778108044,15,3727,3727,100.0
+Current SOH,pp,3C,Full curve,Fixed rule replay,MAE,0.12627442565097544,15,3727,3727,100.0
+Current SOH,pp,3C,Full curve,Fixed rule replay,Worst 10% mean,0.42714125621786264,15,3727,3727,100.0
+Current SOH,pp,3C,Full curve,Fixed rule replay,Maximum,1.532486447956913,15,3727,3727,100.0
+Current SOH,pp,3C,Last 20,Notebook 24 CC–CV,MAE,0.16885176555726117,15,300,300,100.0
+Current SOH,pp,3C,Last 20,Notebook 24 CC–CV,Worst 10% mean,0.4469515884751824,15,300,300,100.0
+Current SOH,pp,3C,Last 20,Notebook 24 CC–CV,Maximum,0.7247336090213707,15,300,300,100.0
+Current SOH,pp,3C,Last 20,Fixed rule replay,MAE,0.16103201098052405,15,300,300,100.0
+Current SOH,pp,3C,Last 20,Fixed rule replay,Worst 10% mean,0.4384898089143865,15,300,300,100.0
+Current SOH,pp,3C,Last 20,Fixed rule replay,Maximum,0.7247336090213707,15,300,300,100.0
+Current SOH,pp,3C,SOH ≤82%,Notebook 24 CC–CV,MAE,0.1560319232285898,15,119,119,100.0
+Current SOH,pp,3C,SOH ≤82%,Notebook 24 CC–CV,Worst 10% mean,0.4143273824395912,15,119,119,100.0
+Current SOH,pp,3C,SOH ≤82%,Notebook 24 CC–CV,Maximum,0.6247964415836833,15,119,119,100.0
+Current SOH,pp,3C,SOH ≤82%,Fixed rule replay,MAE,0.15230653142990744,15,119,119,100.0
+Current SOH,pp,3C,SOH ≤82%,Fixed rule replay,Worst 10% mean,0.3970249539713393,15,119,119,100.0
+Current SOH,pp,3C,SOH ≤82%,Fixed rule replay,Maximum,0.5614859818951174,15,119,119,100.0

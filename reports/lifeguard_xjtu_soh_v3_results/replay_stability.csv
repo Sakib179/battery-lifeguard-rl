@@ -1,0 +1,3 @@
+model,consecutive_pairs,change_MAE_pp,excess_upward_jumps_over_0.5_pp,largest_upward_error_pp
+Notebook 24 CC–CV,6914,0.04777472543731512,2,2.5138973017736106
+Fixed rule replay,6914,0.04756997672252355,2,2.5138973017736106

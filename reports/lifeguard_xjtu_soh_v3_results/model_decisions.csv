@@ -1,0 +1,3 @@
+model,overall_mae_change_pp,worse_metric_sections,coverage_regressed,stability_regressed,accepted,overall_target_met
+Adaptive CC–CV,-0.017897713873483212,9,False,True,False,False
+Selective state-space,-0.018057412001496007,5,False,True,False,False
