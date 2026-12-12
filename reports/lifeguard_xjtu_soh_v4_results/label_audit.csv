@@ -1,0 +1,2 @@
+cell_id,cycle,reason,minimum_discharge_voltage_v,maximum_discharge_voltage_v,measured_soh_pct
+XJTU_2C_battery-1,389,2.5 V cutoff not approached and voltage exceeds charge limit during active discharge,2.8445,4.6397,79.60000000000001

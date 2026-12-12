@@ -1,0 +1,4 @@
+model,overall_mae_change_pp,worse_metric_sections,coverage_regressed,stability_regressed,accepted,overall_target_met
+Refit adaptive CC–CV,-0.015010494447943182,16,False,True,False,False
+Refit state-space,-0.03137518617181104,10,False,True,False,True
+V4 causal fusion,-0.02918575729979446,7,False,False,False,True

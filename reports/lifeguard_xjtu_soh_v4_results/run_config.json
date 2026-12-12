@@ -1,0 +1,48 @@
+{
+  "mode": "full",
+  "seed": 42,
+  "host_threads": 1,
+  "batteries": [
+    "XJTU_2C_battery-1",
+    "XJTU_2C_battery-2",
+    "XJTU_2C_battery-3",
+    "XJTU_2C_battery-4",
+    "XJTU_2C_battery-5",
+    "XJTU_2C_battery-6",
+    "XJTU_2C_battery-7",
+    "XJTU_2C_battery-8",
+    "XJTU_3C_battery-1",
+    "XJTU_3C_battery-10",
+    "XJTU_3C_battery-11",
+    "XJTU_3C_battery-12",
+    "XJTU_3C_battery-13",
+    "XJTU_3C_battery-14",
+    "XJTU_3C_battery-15",
+    "XJTU_3C_battery-2",
+    "XJTU_3C_battery-3",
+    "XJTU_3C_battery-4",
+    "XJTU_3C_battery-5",
+    "XJTU_3C_battery-6",
+    "XJTU_3C_battery-7",
+    "XJTU_3C_battery-8",
+    "XJTU_3C_battery-9"
+  ],
+  "soh_device": "mps",
+  "pbt_device": "cpu",
+  "soh_epoch_limit": 40,
+  "selected_soh_model": "Notebook 24 CC\u2013CV",
+  "soh_models": [
+    "adaptive",
+    "state_space",
+    "legacy_cccv",
+    "causal_fusion"
+  ],
+  "pbt_test_cells": [
+    "XJTU_2C_battery-5",
+    "XJTU_3C_battery-1",
+    "XJTU_3C_battery-9",
+    "XJTU_3C_battery-12"
+  ],
+  "pbt_source_commit": "74f03a73f04febe66877e08bec030d148e043fa0",
+  "pbt_checkpoint_seed": 2021
+}
