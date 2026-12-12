@@ -1,0 +1,19 @@
+protocol,cycle,model,batteries,scored,coverage_pct,mae_cycles,worst_cycles,within_5
+completed_history,50,PBT frozen,4,4,100.0,23.432762499999995,53.85480000000001,0
+completed_history,100,PBT frozen,4,4,100.0,17.772687500000004,43.298339999999996,1
+completed_history,50,PBT + adapter,4,4,100.0,22.297295,58.89483999999999,1
+completed_history,100,PBT + adapter,4,4,100.0,13.870407499999995,44.49866,2
+current_charge,50,Notebook 11,4,4,100.0,14.38167120329237,32.41901407247991,2
+current_charge,100,Notebook 11,4,4,100.0,19.019081096165976,37.61500657792581,2
+completed_history,50,Protocol median,4,4,100.0,24.5,66.0,1
+current_charge,50,Protocol median,4,4,100.0,24.5,66.0,1
+completed_history,100,Protocol median,4,4,100.0,24.5,66.0,1
+current_charge,100,Protocol median,4,4,100.0,24.5,66.0,1
+completed_history,50,Matérn GP,4,4,100.0,18.529986898294155,64.80958321517102,2
+current_charge,50,Matérn GP,4,4,100.0,18.523130771566642,64.40948707574168,2
+completed_history,100,Matérn GP,4,4,100.0,17.648875177634626,55.5431462039943,1
+current_charge,100,Matérn GP,4,4,100.0,17.730050683045537,55.735869746845026,1
+completed_history,50,Trajectory Transformer,4,4,100.0,18.338428497314453,60.57435607910156,1
+current_charge,50,Trajectory Transformer,4,4,100.0,18.725181579589844,60.928558349609375,1
+completed_history,100,Trajectory Transformer,4,4,100.0,17.22380828857422,61.948524475097656,3
+current_charge,100,Trajectory Transformer,4,4,100.0,17.72647476196289,62.96600341796875,2

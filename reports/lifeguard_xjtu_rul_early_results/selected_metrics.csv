@@ -1,0 +1,5 @@
+protocol,cycle,model,batteries,scored,coverage_pct,mae_cycles,worst_cycles,within_5,target_met
+completed_history,50,Matérn GP,4,4,100.0,18.529986898294155,64.80958321517102,2,False
+current_charge,50,Matérn GP,4,4,100.0,18.523130771566642,64.40948707574168,2,False
+completed_history,100,Matérn GP,4,4,100.0,17.648875177634626,55.5431462039943,1,False
+current_charge,100,Matérn GP,4,4,100.0,17.730050683045537,55.735869746845026,1,False

@@ -1,0 +1,25 @@
+{
+  "seed": 42,
+  "validation_folds": 4,
+  "transformer_epochs": 24,
+  "device": "cpu",
+  "host_threads": 1,
+  "test_batteries": [
+    "XJTU_2C_battery-5",
+    "XJTU_3C_battery-1",
+    "XJTU_3C_battery-9",
+    "XJTU_3C_battery-12"
+  ],
+  "anchors": [
+    50,
+    100
+  ],
+  "selected_on_validation": {
+    "completed_history": "Mat\u00e9rn GP",
+    "current_charge": "Mat\u00e9rn GP"
+  },
+  "mae_below_5_at_both_anchors": {
+    "completed_history": false,
+    "current_charge": false
+  }
+}

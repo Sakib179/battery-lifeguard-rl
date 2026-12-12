@@ -1,0 +1,13 @@
+protocol,cycle,model,batteries,scored,coverage_pct,mae_cycles,worst_cycles,within_5
+completed_history,50,Protocol median,18,18,100.0,56.111111111111114,155.0,2
+current_charge,50,Protocol median,18,18,100.0,56.111111111111114,155.0,2
+completed_history,100,Protocol median,18,18,100.0,56.111111111111114,155.0,2
+current_charge,100,Protocol median,18,18,100.0,56.111111111111114,155.0,2
+completed_history,50,Matérn GP,18,18,100.0,15.426870448315068,43.326228147780796,4
+current_charge,50,Matérn GP,18,18,100.0,15.480062210394342,43.03273796712432,4
+completed_history,100,Matérn GP,18,18,100.0,17.611455562090086,71.5341994823917,3
+current_charge,100,Matérn GP,18,18,100.0,17.648646169552897,72.03256763697651,2
+completed_history,50,Trajectory Transformer,18,18,100.0,19.104280683729385,44.037994384765625,3
+current_charge,50,Trajectory Transformer,18,18,100.0,18.58328077528212,41.650238037109375,5
+completed_history,100,Trajectory Transformer,18,18,100.0,18.05759726630317,36.365318298339844,5
+current_charge,100,Trajectory Transformer,18,18,100.0,18.215614318847656,37.857879638671875,3
