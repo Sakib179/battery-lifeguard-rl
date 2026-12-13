@@ -1,0 +1,9 @@
+protocol,cycle,model,batteries,scored,coverage_pct,mae_cycles,worst_cycles,within_5
+completed_history,50,PBT frozen,4,4,100.0,23.432762499999995,53.85480000000001,0
+completed_history,100,PBT frozen,4,4,100.0,17.772687500000004,43.298339999999996,1
+completed_history,50,PBT + adapter,4,4,100.0,22.297295,58.89483999999999,1
+completed_history,100,PBT + adapter,4,4,100.0,13.870407499999995,44.49866,2
+completed_history,50,Matérn GP,4,4,100.0,18.529986898294155,64.80958321517102,2
+completed_history,100,Matérn GP,4,4,100.0,17.648875177634622,55.5431462039943,1
+completed_history,50,Charge + differential ensemble,4,4,100.0,13.92149157362924,44.06992950728022,2
+completed_history,100,Charge + differential ensemble,4,4,100.0,13.92149157362924,44.06992950728022,2

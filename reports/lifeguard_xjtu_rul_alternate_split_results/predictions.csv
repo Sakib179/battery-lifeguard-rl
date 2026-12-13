@@ -1,0 +1,17 @@
+cell_id,cycle,charge_rate,protocol,model,observed_eol_cycle,observed_rul_cycles,predicted_rul_cycles,fold,charge_estimated_eol,differential_estimated_eol,predicted_eol_cycle,absolute_error_cycles
+XJTU_2C_battery-1,50,2,completed_history,Protocol median,389.0,339.0,353.0,alternate_test,,,403.0,14.0
+XJTU_3C_battery-4,50,3,completed_history,Protocol median,321.0,271.0,197.0,alternate_test,,,247.0,74.0
+XJTU_3C_battery-2,50,3,completed_history,Protocol median,291.0,241.0,197.0,alternate_test,,,247.0,44.0
+XJTU_3C_battery-7,50,3,completed_history,Protocol median,318.0,268.0,197.0,alternate_test,,,247.0,71.0
+XJTU_2C_battery-1,100,2,completed_history,Protocol median,389.0,289.0,303.0,alternate_test,,,403.0,14.0
+XJTU_3C_battery-4,100,3,completed_history,Protocol median,321.0,221.0,147.0,alternate_test,,,247.0,74.0
+XJTU_3C_battery-2,100,3,completed_history,Protocol median,291.0,191.0,147.0,alternate_test,,,247.0,44.0
+XJTU_3C_battery-7,100,3,completed_history,Protocol median,318.0,218.0,147.0,alternate_test,,,247.0,71.0
+XJTU_2C_battery-1,50,2,completed_history,Charge + differential ensemble,389.0,339.0,347.2048818849033,alternate_test,397.3411572149404,396.7960558947919,397.2048818849033,8.204881884903273
+XJTU_3C_battery-4,50,3,completed_history,Charge + differential ensemble,321.0,271.0,247.0219157460383,alternate_test,296.9506857220804,297.23560581791213,297.0219157460383,23.978084253961697
+XJTU_3C_battery-2,50,3,completed_history,Charge + differential ensemble,291.0,241.0,242.48445182440298,alternate_test,295.1768680032867,284.40720328775194,292.484451824403,1.4844518244029814
+XJTU_3C_battery-7,50,3,completed_history,Charge + differential ensemble,318.0,268.0,238.0572578581466,alternate_test,289.7334378706671,283.02871782058514,288.0572578581466,29.942742141853387
+XJTU_2C_battery-1,100,2,completed_history,Charge + differential ensemble,389.0,289.0,298.1110443936075,alternate_test,398.1609381736412,400.82953191971995,398.1110443936075,9.111044393607472
+XJTU_3C_battery-4,100,3,completed_history,Charge + differential ensemble,321.0,221.0,195.32800706535852,alternate_test,301.69192438121087,290.2462810233191,295.3280070653585,25.67199293464148
+XJTU_3C_battery-2,100,3,completed_history,Charge + differential ensemble,291.0,191.0,192.2184903845316,alternate_test,294.70524331047625,291.4206060649175,292.2184903845316,1.2184903845316057
+XJTU_3C_battery-7,100,3,completed_history,Charge + differential ensemble,318.0,218.0,198.18288767609516,alternate_test,294.76906235511865,328.55977712994087,298.18288767609516,19.817112323904837

@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>LifeGuard-RL · Deep learning replay</title>
+  <link rel="stylesheet" href="study-ui.css">
+  <link rel="stylesheet" href="deep-learning.css">
+  <script src="study-ui.js" defer></script>
+  <script src="deep-learning.js" defer></script>
+</head>
+<body class="study-page dl-page">
+  <main>
+    <nav class="dl-nav" aria-label="Simulation navigation">
+      <a href="index.html">LifeGuard-RL</a><span aria-hidden="true">/</span><a href="index.html">Simulations</a>
+    </nav>
+    <header>
+      <h1>Deep learning replay</h1>
+      <p>Compare saved XJTU predictions with the battery measurements from Notebooks 24 and 25.</p>
+    </header>
+
+    <noscript><p>Enable JavaScript to replay the saved predictions.</p></noscript>
+    <p id="dl-status" class="dl-status" role="status" hidden></p>
+
+    <div class="study-view" id="dl-study" hidden>
+      <div id="dl-tabs" class="study-tabbar" role="tablist" aria-label="Deep learning benchmarks">
+        <button id="dl-rul-tab" type="button" role="tab" aria-controls="dl-rul-panel" aria-selected="true">Early RUL</button>
+        <button id="dl-soh-tab" type="button" role="tab" aria-controls="dl-soh-panel" aria-selected="false">Current SOH</button>
+      </div>
+
+      <section id="dl-rul-panel" role="tabpanel" aria-labelledby="dl-rul-tab">
+        <div class="study-panel dl-settings">
+          <label>Battery<select id="rul-battery"></select></label>
+          <label>Inputs available<select id="rul-protocol">
+            <option value="completed_history">Previous completed cycles</option>
+            <option value="current_charge">Previous cycles + current charge</option>
+          </select></label>
+          <label>Model<select id="rul-model"></select></label>
+          <div class="dl-controls">
+            <label>Issued at cycle<select id="rul-cycle"><option>50</option><option>100</option></select></label>
+            <button type="button" id="rul-play" class="study-primary">Play</button>
+          </div>
+        </div>
+
+        <dl class="dl-metrics">
+          <div class="study-panel"><dt>Measured remaining life</dt><dd id="rul-measured"></dd></div>
+          <div class="study-panel"><dt>Forecast remaining life</dt><dd id="rul-predicted"></dd></div>
+          <div class="study-panel"><dt>Forecast error</dt><dd id="rul-error"></dd><p class="dl-detail" id="rul-direction"></p></div>
+        </dl>
+
+        <div class="dl-columns">
+          <section class="study-panel dl-chart-panel" aria-labelledby="rul-life-title">
+            <div class="dl-heading"><h2 id="rul-life-title">From forecast to end of life</h2>
+              <label class="dl-checkbox"><input type="checkbox" id="rul-outcome" checked> Show recorded outcome on chart</label></div>
+            <div class="dl-legend">
+              <span class="dl-key dl-key-measured">SOH available at issue</span>
+              <span class="dl-key dl-key-later">Later measured SOH</span>
+              <span class="dl-key dl-key-model">Predicted EOL</span>
+              <span class="dl-key dl-key-actual">Measured EOL</span>
+              <span class="dl-key dl-key-threshold">80% EOL threshold</span>
+            </div>
+            <canvas id="rul-chart" class="dl-chart" role="img" aria-label="SOH history with the forecast issue cycle and predicted and measured end-of-life cycles"></canvas>
+            <p class="dl-detail" id="rul-context"></p>
+          </section>
+
+          <aside class="study-panel" aria-labelledby="rul-errors-title">
+            <h2 id="rul-errors-title">Where the error comes from</h2>
+            <p class="dl-detail">Same four test batteries at this checkpoint.</p>
+            <dl class="dl-side-stats">
+              <div><dt>Average error</dt><dd id="rul-mae"></dd></div>
+              <div><dt>Largest error</dt><dd id="rul-max"></dd></div>
+            </dl>
+            <div id="rul-contributors" class="dl-contributors" aria-label="Battery errors. Select a battery to inspect its forecast."></div>
+            <p class="dl-detail" id="rul-impact"></p>
+          </aside>
+        </div>
+
+        <div class="dl-columns dl-evidence">
+          <section class="study-panel" aria-labelledby="rul-peer-title">
+            <div class="dl-heading"><h2 id="rul-peer-title">Similar early SOH, different lifetimes</h2>
+              <button id="rul-inspect-peer" type="button">Inspect 3C battery-9</button></div>
+            <p class="dl-detail" id="rul-peer-note"></p>
+            <div class="dl-legend"><span class="dl-key dl-key-measured">3C battery-9</span><span class="dl-key dl-key-model">3C battery-13</span></div>
+            <canvas id="rul-peer-chart" class="dl-chart dl-small-chart" role="img" aria-label="Measured SOH of batteries 9 and 13 through the last complete cycle before the selected checkpoint"></canvas>
+            <p class="dl-detail">This comparison uses measured SOH. The model also sees charging and differential discharge signals.</p>
+          </section>
+          <section class="study-panel" aria-labelledby="rul-compare-title">
+            <h2 id="rul-compare-title">Models at this checkpoint</h2>
+            <p class="dl-detail">Lower error is better. The table uses the selected input protocol.</p>
+            <div class="study-scroll">
+              <table>
+                <thead><tr><th scope="col">Model</th><th scope="col">MAE</th><th scope="col">Worst</th></tr></thead>
+                <tbody id="rul-model-comparison"></tbody>
+              </table>
+            </div>
+            <p class="dl-detail" id="rul-branches"></p>
+          </section>
+        </div>
+      </section>
+
+      <section id="dl-soh-panel" role="tabpanel" aria-labelledby="dl-soh-tab" hidden>
+        <div class="study-panel dl-settings dl-soh-settings">
+          <label>Battery<select id="soh-battery"></select></label>
+          <label>Estimation model<select id="soh-model"></select></label>
+          <label>Benchmark window<select id="soh-window">
+            <option value="full">Full curve</option>
+            <option value="first">First 10 cycles</option>
+            <option value="last">Last 20 cycles</option>
+          </select></label>
+          <div class="dl-controls">
+            <button type="button" id="soh-play" class="study-primary">Play</button>
+            <button type="button" id="soh-inspect">Inspect largest error</button>
+          </div>
+        </div>
+
+        <dl class="dl-metrics">
+          <div class="study-panel"><dt>Measured SOH</dt><dd id="soh-measured"></dd></div>
+          <div class="study-panel"><dt>Estimated SOH</dt><dd id="soh-predicted"></dd></div>
+          <div class="study-panel"><dt>Absolute error</dt><dd id="soh-error"></dd></div>
+        </dl>
+
+        <div class="dl-columns">
+          <section class="study-panel dl-chart-panel" aria-labelledby="soh-life-title">
+            <div class="dl-heading"><h2 id="soh-life-title">SOH across cycles</h2><p class="dl-detail" id="soh-rate"></p></div>
+            <div class="dl-legend"><span class="dl-key dl-key-measured">Measured</span><span class="dl-key dl-key-model">Estimated</span><span class="dl-key dl-key-threshold">80% EOL threshold</span></div>
+            <canvas id="soh-chart" class="dl-chart" role="img" aria-label="Measured discharge SOH and charge-based SOH estimate over battery cycles"></canvas>
+            <label class="dl-slider">Replay cycle <output id="soh-position" for="soh-slider"></output>
+              <input type="range" id="soh-slider" min="0" value="0">
+            </label>
+            <p class="dl-detail" id="soh-quality"></p>
+          </section>
+          <aside class="study-panel" aria-labelledby="soh-errors-title">
+            <h2 id="soh-errors-title">Held-out benchmark</h2>
+            <p class="dl-detail" id="soh-cohort"></p>
+            <dl class="dl-side-stats">
+              <div><dt>Battery-balanced MAE</dt><dd id="soh-mae"></dd></div>
+              <div><dt>Largest error</dt><dd id="soh-max"></dd></div>
+            </dl>
+            <div class="study-scroll">
+              <table>
+                <thead><tr><th scope="col">Model</th><th scope="col">MAE</th><th scope="col">Worst</th></tr></thead>
+                <tbody id="soh-model-comparison"></tbody>
+              </table>
+            </div>
+            <p class="dl-detail">pp means percentage points. Lower error is better.</p>
+          </aside>
+        </div>
+
+        <section class="study-panel dl-soh-audit" aria-labelledby="soh-audit-title">
+          <div class="dl-heading"><h2 id="soh-audit-title">What drives the SOH errors</h2>
+            <button id="soh-flag-case" type="button">Inspect flagged discharge</button></div>
+          <p id="soh-flag" class="dl-detail"></p>
+          <p id="soh-sensitivity" class="dl-detail"></p>
+          <p id="soh-conflicts" class="dl-detail"></p>
+        </section>
+      </section>
+    </div>
+    <footer class="dl-footer">XJTU recorded data · Notebook 24 estimates current SOH · Notebook 25 forecasts remaining life.</footer>
+  </main>
+  <!-- DL_RESULTS -->
+</body>
+</html>

@@ -6,9 +6,11 @@ from math import isclose
 from pathlib import Path
 
 if __package__:
+    from .dl_data import load_dl_replay
     from .study_data import (load_charging_updates, load_coverage, load_discharge,
                              load_measured_charging, load_simulator_validation)
 else:
+    from dl_data import load_dl_replay
     from study_data import (load_charging_updates, load_coverage, load_discharge,
                             load_measured_charging, load_simulator_validation)
 
@@ -508,8 +510,17 @@ def main():
                      "<!-- DISCHARGE_RESULTS -->", "discharge-data", discharge)
         discharge_link = '<a href="discharge-controller.html">XJTU Discharge</a>'
         print(f"Wrote simulation/discharge-controller.html with {len(discharge['forecasts'])} forecast windows")
+    deep_learning = load_dl_replay()
+    dl_link = ""
+    if deep_learning is not None:
+        write_replay("deep_learning.template.html", "deep-learning.html",
+                     "<!-- DL_RESULTS -->", "dl-data", deep_learning)
+        dl_link = '<a href="deep-learning.html">Deep learning replay</a>'
+        print(f"Wrote simulation/deep-learning.html with {len(deep_learning['soh']['cells'])} battery histories")
+    elif (HERE / "deep-learning.html").is_file():
+        dl_link = '<a href="deep-learning.html">Deep learning replay</a>'
     output = HERE / "index.html"
-    links = " ".join(link for link in (discharge_link, controller_link, replay_link) if link)
+    links = " ".join(link for link in (dl_link, discharge_link, controller_link, replay_link) if link)
     navigation = f'<nav class="replay-link" aria-label="Other simulations">{links}</nav>' if links else ""
     output.write_text(template.replace(marker, embedded).replace(nav_marker, navigation),
                       encoding="utf-8")

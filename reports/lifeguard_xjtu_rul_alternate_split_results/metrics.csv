@@ -1,0 +1,5 @@
+protocol,cycle,model,batteries,scored,coverage_pct,mae_cycles,worst_cycles,within_5
+completed_history,50,Protocol median,4,4,100.0,50.75,74.0,0
+completed_history,100,Protocol median,4,4,100.0,50.75,74.0,0
+completed_history,50,Charge + differential ensemble,4,4,100.0,15.902540026280334,29.942742141853387,1
+completed_history,100,Charge + differential ensemble,4,4,100.0,13.954660009171349,25.67199293464148,1

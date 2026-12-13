@@ -1,0 +1,36 @@
+{
+  "seed": 42,
+  "test_cells": [
+    "XJTU_2C_battery-5",
+    "XJTU_3C_battery-1",
+    "XJTU_3C_battery-9",
+    "XJTU_3C_battery-12"
+  ],
+  "anchors": [
+    50,
+    100
+  ],
+  "selection": "whole-battery development folds; nested weight validation",
+  "weight_order": {
+    "50": [
+      "charge",
+      "differential"
+    ],
+    "100": [
+      "charge",
+      "differential",
+      "cycle_50_prior"
+    ]
+  },
+  "weights": {
+    "50": [
+      0.75,
+      0.25
+    ],
+    "100": [
+      0.0,
+      0.0,
+      1.0
+    ]
+  }
+}

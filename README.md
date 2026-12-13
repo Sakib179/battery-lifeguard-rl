@@ -55,6 +55,8 @@ docker compose up lifeguard
 
 Open [MLflow on port 5501](http://127.0.0.1:5501/) or the [static simulation dashboard](http://127.0.0.1:5501/simulation/). In a second terminal, print the URL for the chart shown below.
 
+The [deep learning replay](http://127.0.0.1:5501/simulation/deep-learning.html) compares the saved Notebook 24 SOH traces and Notebook 25 RUL checkpoints. Use the battery error bars to inspect individual RUL forecasts or **Inspect largest error** to jump to a SOH failure. It also opens directly as [a local HTML page](simulation/deep-learning.html). With the notebook CSVs present, run `python -B simulation/build_dashboard.py` to refresh the saved replays.
+
 ```sh
 docker compose exec lifeguard python -m tracking --store /var/lib/lifeguard/mlflow \
   charts discharge-soh --port 5501

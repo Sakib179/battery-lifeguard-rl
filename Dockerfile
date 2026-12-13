@@ -22,7 +22,7 @@ COPY --from=dependencies /usr/local/lib/python3.12/site-packages/ /usr/local/lib
 COPY --from=dependencies /usr/local/bin/mlflow /usr/local/bin/gunicorn /usr/local/bin/
 COPY --from=dependencies --chown=10001:10001 /var/lib/lifeguard/ /var/lib/lifeguard/
 COPY tracking/*.py ./tracking/
-COPY simulation/index.html simulation/charging-controller.html simulation/discharge-controller.html simulation/switch-replay.html simulation/*.css simulation/*.js ./simulation/
+COPY simulation/index.html simulation/charging-controller.html simulation/discharge-controller.html simulation/switch-replay.html simulation/deep-learning.html simulation/*.css simulation/*.js ./simulation/
 
 ENV PYTHONPATH=/app \
     PIP_NO_CACHE_DIR=1

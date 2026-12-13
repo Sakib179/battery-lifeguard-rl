@@ -1,0 +1,3 @@
+protocol,cycle,model,batteries,scored,coverage_pct,mae_cycles,worst_cycles,within_5
+completed_history,50,Charge + differential ensemble,18,18,100.0,14.452211336160733,30.096054519089705,1
+completed_history,100,Charge + differential ensemble,18,18,100.0,14.54384878805614,32.21493336826978,2
