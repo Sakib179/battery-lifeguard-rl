@@ -65,6 +65,9 @@ def load_soh(directory):
         by_cell[row["cell_id"]].append(row)
     if len(by_cell) != 23 or len(records) != 6937:
         raise ValueError("The saved SOH evaluation must cover 23 batteries and 6,937 cycles.")
+    folds = {row["fold"] for row in records}
+    if len(folds) != 5 or "" in folds:
+        raise ValueError("The saved SOH evaluation must cover five test folds.")
     flags = {
         (row["cell_id"], int(row["cycle"])): {
             "reason": row["reason"],
@@ -91,8 +94,12 @@ def load_soh(directory):
         cycles = [int(row["cycle"]) for row in trace]
         if len(set(cycles)) != len(cycles):
             raise ValueError(f"Duplicate SOH cycles for {cell}.")
+        cell_folds = {row["fold"] for row in trace}
+        if len(cell_folds) != 1:
+            raise ValueError(f"Expected one SOH test fold for {cell}.")
         cells[cell] = {
             "rate": trace[0]["rate"],
+            "fold": trace[0]["fold"],
             "cycles": cycles,
             "measured": [round(number(row["observed_soh_pct"]), 4) for row in trace],
             "predictions": {
@@ -107,6 +114,7 @@ def load_soh(directory):
         raise ValueError("A flagged discharge label is missing from the SOH predictions.")
     return {
         "models": SOH_MODELS, "cells": cells, "metrics": metrics, "report": directory.name,
+        "foldCount": len(folds),
         "evidence": {
             "sensitivity": soh_summary(clean, "hybrid_soh_pct"),
             "conflicts": soh_summary(conflicts, "hybrid_soh_pct") if conflicts else None,

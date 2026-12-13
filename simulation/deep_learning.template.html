@@ -66,7 +66,7 @@
 
           <aside class="study-panel" aria-labelledby="rul-errors-title">
             <h2 id="rul-errors-title">Where the error comes from</h2>
-            <p class="dl-detail">Same four test batteries at this checkpoint.</p>
+            <p class="dl-detail" id="rul-cohort"></p>
             <dl class="dl-side-stats">
               <div><dt>Average error</dt><dd id="rul-mae"></dd></div>
               <div><dt>Largest error</dt><dd id="rul-max"></dd></div>
@@ -81,7 +81,7 @@
             <div class="dl-heading"><h2 id="rul-peer-title">Similar early SOH, different lifetimes</h2>
               <button id="rul-inspect-peer" type="button">Inspect 3C battery-9</button></div>
             <p class="dl-detail" id="rul-peer-note"></p>
-            <div class="dl-legend"><span class="dl-key dl-key-measured">3C battery-9</span><span class="dl-key dl-key-model">3C battery-13</span></div>
+            <div class="dl-legend"><span class="dl-key dl-key-measured">3C battery-9 (test)</span><span class="dl-key dl-key-model">3C battery-13 (development)</span></div>
             <canvas id="rul-peer-chart" class="dl-chart dl-small-chart" role="img" aria-label="Measured SOH of batteries 9 and 13 through the last complete cycle before the selected checkpoint"></canvas>
             <p class="dl-detail">This comparison uses measured SOH. The model also sees charging and differential discharge signals.</p>
           </section>
@@ -133,6 +133,7 @@
           <aside class="study-panel" aria-labelledby="soh-errors-title">
             <h2 id="soh-errors-title">Held-out benchmark</h2>
             <p class="dl-detail" id="soh-cohort"></p>
+            <p class="dl-detail">Each estimate comes from a model trained with that battery's fold held out.</p>
             <dl class="dl-side-stats">
               <div><dt>Battery-balanced MAE</dt><dd id="soh-mae"></dd></div>
               <div><dt>Largest error</dt><dd id="soh-max"></dd></div>

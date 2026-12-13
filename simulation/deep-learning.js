@@ -160,6 +160,7 @@
     const showPeer = chart("rul-peer-chart");
     const protocol = get("rul-protocol"), anchor = get("rul-cycle");
     const selectedBattery = get("rul-battery"), selectedModel = get("rul-model");
+    set("rul-cohort", `Fixed test set of ${rul.cells.length} batteries at cycles 50 and 100.`);
     function updateModels() {
       const models = [...new Set(rul.records.filter(row => row.protocol === protocol.value).map(row => row.model))];
       const preferred = protocol.value === "completed_history" ? ensemble : "Notebook 11";
@@ -300,11 +301,12 @@
       const metric = soh.metrics[selectedModel.value][windowChoice.value];
       set("soh-position", `Cycle ${cycle}`);
       slider.setAttribute("aria-valuetext", `Cycle ${cycle}`);
-      set("soh-rate", `${names(selectedBattery.value)} · ${trace.rate} fixed charge rate`);
+      const fold = trace.fold.replace(/^fold_/, "");
+      set("soh-rate", `${names(selectedBattery.value)} · Test fold ${fold}`);
       set("soh-measured", percentage(trace.measured[index]));
       set("soh-predicted", percentage(prediction[index]));
       set("soh-error", pp(Math.abs(trace.measured[index] - prediction[index])));
-      set("soh-cohort", `${metric.cells} batteries · ${metric.rows.toLocaleString("en")} scored cycles`);
+      set("soh-cohort", `${metric.cells} batteries across ${soh.foldCount} test folds · ${metric.rows.toLocaleString("en")} scored cycles`);
       set("soh-mae", pp(metric.mae));
       set("soh-max", pp(metric.max));
       const quality = trace.flags[cycle]
