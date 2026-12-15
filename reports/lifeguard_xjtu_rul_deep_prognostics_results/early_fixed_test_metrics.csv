@@ -1,0 +1,33 @@
+protocol,cycle,model,MAE,Worst,Within_5
+completed_history,50,Charge + differential ensemble,13.92149157362924,44.06992950728022,2
+completed_history,50,Hybrid PI-Transformer,12.97058594570614,24.130136944693476,2
+completed_history,50,Matérn GP,18.529986898294155,64.80958321517102,2
+completed_history,50,PBT + adapter,22.297295,58.89483999999999,1
+completed_history,50,PBT frozen,23.432762499999995,53.85480000000001,0
+completed_history,50,PIDegradationNet (DL),12.95381090680857,24.12619886006678,2
+completed_history,50,Protocol median,24.5,66.0,1
+completed_history,50,StateAwareGP,13.020911062398895,24.141951198573565,2
+completed_history,50,Trajectory Transformer,18.338428497314453,60.57435607910156,1
+completed_history,100,Charge + differential ensemble,13.92149157362924,44.06992950728022,2
+completed_history,100,Hybrid PI-Transformer,12.14327391624223,25.436198351743002,2
+completed_history,100,Matérn GP,17.648875177634626,55.5431462039943,1
+completed_history,100,PBT + adapter,13.870407499999995,44.49866,2
+completed_history,100,PBT frozen,17.772687500000004,43.298339999999996,1
+completed_history,100,PIDegradationNet (DL),12.14954705505135,25.1299760283255,2
+completed_history,100,Protocol median,24.5,66.0,1
+completed_history,100,StateAwareGP,12.12445449981491,26.354865321995504,2
+completed_history,100,Trajectory Transformer,17.22380828857422,61.948524475097656,3
+current_charge,50,Hybrid PI-Transformer,13.496857176253833,24.385810406125216,2
+current_charge,50,Matérn GP,18.523130771566642,64.40948707574168,2
+current_charge,50,Notebook 11,14.38167120329237,32.41901407247991,2
+current_charge,50,PIDegradationNet (DL),13.476484227876675,24.341820117846055,2
+current_charge,50,Protocol median,24.5,66.0,1
+current_charge,50,StateAwareGP,13.55797602138528,24.833935330957473,2
+current_charge,50,Trajectory Transformer,18.725181579589844,60.928558349609375,1
+current_charge,100,Hybrid PI-Transformer,12.22228436497877,25.72296432198172,2
+current_charge,100,Matérn GP,17.730050683045537,55.735869746845026,1
+current_charge,100,Notebook 11,19.019081096165976,37.61500657792581,2
+current_charge,100,PIDegradationNet (DL),12.235589640870401,25.45748912647872,1
+current_charge,100,Protocol median,24.5,66.0,1
+current_charge,100,StateAwareGP,12.182368537303915,26.519389908490723,2
+current_charge,100,Trajectory Transformer,17.72647476196289,62.96600341796875,2

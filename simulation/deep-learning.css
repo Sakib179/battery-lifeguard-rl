@@ -35,6 +35,9 @@
   align-items: end;
   gap: 12px;
 }
+.dl-rul-settings { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1.3fr) auto; }
+.dl-rolling-settings { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.2fr) minmax(0, 1.15fr) minmax(0, .95fr) auto; }
+.dl-mp-settings { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .dl-soh-settings { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1fr) auto; }
 .dl-controls {
   display: flex;
@@ -100,6 +103,18 @@
 .dl-key-actual { --key-color: #ffc598; }
 .dl-key-threshold { --key-color: #8496a7; }
 .dl-key-threshold::before { border-top-style: dotted; }
+.dl-key-band::before {
+  height: 9px;
+  background: rgba(198, 183, 250, 0.24);
+  border: 1px solid #c6b7fa;
+  border-radius: 2px;
+  vertical-align: -.05em;
+}
+.dl-key-p2c { --key-color: #73e0c8; }
+.dl-key-p3c { --key-color: #c6b7fa; }
+.dl-key-pr25 { --key-color: #ffc598; }
+.dl-key-pr3 { --key-color: #7ec4ff; }
+.dl-key-prw { --key-color: #f49ac2; }
 .dl-chart {
   width: 100%;
   height: clamp(230px, 36vw, 345px);
@@ -118,6 +133,12 @@
 .dl-side-stats div { background: #101a24; padding: 10px; border-radius: 8px; }
 .dl-side-stats dd { font-size: 1.3rem; }
 .dl-contributors { display: grid; gap: 6px; }
+.dl-contributors-scroll { max-height: 290px; overflow-y: auto; padding-right: 4px; }
+.dl-subheading { margin: 14px 0 8px; font-size: .92rem; color: #dce7f2; }
+.dl-page .study-view .dl-compact-table th,
+.dl-page .study-view .dl-compact-table td { padding: 6px 5px; font-size: .82rem; }
+.dl-page .study-view .dl-compact-table th:first-child,
+.dl-page .study-view .dl-compact-table td:first-child { padding-left: 0; }
 .dl-page .study-view .dl-bar {
   text-align: left;
   width: 100%;
@@ -144,9 +165,11 @@
 .dl-slider input { grid-column: 1 / -1; width: 100%; margin: 0; }
 .dl-footer { color: #b4c5ce; font-size: .875rem; margin-top: 20px; }
 .dl-status { color: #ffc598; }
+@media (max-width: 1080px) {
+  .dl-settings { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 @media (max-width: 970px) {
   .dl-columns { grid-template-columns: minmax(0, 1fr); }
-  .dl-settings { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 535px) {
   .dl-page main { padding: 20px 12px 30px; }

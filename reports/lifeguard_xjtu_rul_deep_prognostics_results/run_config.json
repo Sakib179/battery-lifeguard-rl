@@ -1,0 +1,107 @@
+{
+  "config": {
+    "run_training": true,
+    "engine": "xjtu_rul_prognostics_v3_pure_python_deterministic",
+    "seeds": [
+      42,
+      137,
+      2026
+    ],
+    "epochs_early": 80,
+    "epochs_rolling_state": 120,
+    "learning_rate": 0.02,
+    "weight_decay_metric": 0.45,
+    "weight_decay_values": 0.65,
+    "weight_decay_att": 1.2,
+    "null_anchor": 0.25,
+    "cvar_tail_fraction": 0.25,
+    "cvar_tail_weight": 0.65,
+    "nominal_capacity_ah": 2.0,
+    "eol_soh_pct": 80.0,
+    "early_anchors": [
+      50,
+      100
+    ],
+    "multiprotocol_anchors": [
+      50,
+      100,
+      150
+    ],
+    "rolling_step": 10,
+    "fixed_test_cells": [
+      "XJTU_2C_battery-5",
+      "XJTU_3C_battery-1",
+      "XJTU_3C_battery-9",
+      "XJTU_3C_battery-12"
+    ],
+    "batches": [
+      "2C",
+      "3C",
+      "R2.5",
+      "R3",
+      "RW"
+    ]
+  },
+  "device": "cpu_deterministic_float64",
+  "blend_weight_dl": 0.75,
+  "conformal_90_multiplier": 2.162853157092168,
+  "rolling_conformal_90_multiplier": 1.903926578546084,
+  "total_cells": 47,
+  "mechanisms": [
+    "M1_cv_diffusion_relax",
+    "M2_cv_intercal_kinetics",
+    "M3_cccv_transition",
+    "M4_ohmic_polarization",
+    "M5_discharge_vtail_relax",
+    "M6_intercalation_drift"
+  ],
+  "transfer_features": [
+    "ir_s_e",
+    "v_mean_r",
+    "vc_q07_r",
+    "cc_ah_d_re",
+    "soh_d_re",
+    "dq_40_418_r",
+    "dt_cv_05_02_r"
+  ],
+  "summary_features": [
+    "dt_cv_05_02_r",
+    "q_cv_ratio_r",
+    "q_cv_05_r",
+    "t_cv_05_d",
+    "i_cv_600_d",
+    "i_cv_360_60_r",
+    "i_cv_180_fp",
+    "cv_dt_d_re",
+    "cv_frac_r",
+    "cc_ah_r",
+    "cc_ah_d_re",
+    "vc_q07_r",
+    "dt_40_41_r",
+    "dq_40_418_r",
+    "v_chg_fp_dm",
+    "v_rel_fp_dm",
+    "ir_s_e",
+    "v_mean_r",
+    "v_relax_dis_e",
+    "dq_32_34_r",
+    "dq_33_34_r",
+    "r4_end_r",
+    "r4_slow_r",
+    "soh_std_d",
+    "soh_r",
+    "soh_d_re"
+  ],
+  "rolling_state_features": [
+    "margin",
+    "fade_peak",
+    "fr_10",
+    "fr_20",
+    "fr_40",
+    "accel",
+    "log_kin",
+    "log_kin_fast",
+    "cc_now",
+    "cc_fade"
+  ]
+}

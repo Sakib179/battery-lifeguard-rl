@@ -17,7 +17,7 @@
     </nav>
     <header>
       <h1>Deep learning replay</h1>
-      <p>Compare saved XJTU predictions with the battery measurements from Notebooks 24 and 25.</p>
+      <p>Compare saved XJTU state-of-health and physics-informed deep RUL predictions with battery measurements from Notebooks 24, 25, and 26 (47 batteries across 5 protocols).</p>
     </header>
 
     <noscript><p>Enable JavaScript to replay the saved predictions.</p></noscript>
@@ -26,11 +26,17 @@
     <div class="study-view" id="dl-study" hidden>
       <div id="dl-tabs" class="study-tabbar" role="tablist" aria-label="Deep learning benchmarks">
         <button id="dl-rul-tab" type="button" role="tab" aria-controls="dl-rul-panel" aria-selected="true">Early RUL</button>
+        <button id="dl-rolling-tab" type="button" role="tab" aria-controls="dl-rolling-panel" aria-selected="false">Rolling RUL &amp; Survival</button>
+        <button id="dl-mp-tab" type="button" role="tab" aria-controls="dl-mp-panel" aria-selected="false">Multi-Protocol (47 Cells)</button>
         <button id="dl-soh-tab" type="button" role="tab" aria-controls="dl-soh-panel" aria-selected="false">Current SOH</button>
       </div>
 
       <section id="dl-rul-panel" role="tabpanel" aria-labelledby="dl-rul-tab">
-        <div class="study-panel dl-settings">
+        <div class="study-panel dl-settings dl-rul-settings">
+          <label id="rul-split-wrap">Benchmark split<select id="rul-split">
+            <option value="loco22">22-cell 5-fold held-out (NB26)</option>
+            <option value="fixed4">4-cell fixed holdout (NB25 + NB26)</option>
+          </select></label>
           <label>Battery<select id="rul-battery"></select></label>
           <label>Inputs available<select id="rul-protocol">
             <option value="completed_history">Previous completed cycles</option>
@@ -45,7 +51,7 @@
 
         <dl class="dl-metrics">
           <div class="study-panel"><dt>Measured remaining life</dt><dd id="rul-measured"></dd></div>
-          <div class="study-panel"><dt>Forecast remaining life</dt><dd id="rul-predicted"></dd></div>
+          <div class="study-panel"><dt>Forecast remaining life</dt><dd id="rul-predicted"></dd><p class="dl-detail" id="rul-ci" hidden></p></div>
           <div class="study-panel"><dt>Forecast error</dt><dd id="rul-error"></dd><p class="dl-detail" id="rul-direction"></p></div>
         </dl>
 
@@ -58,6 +64,7 @@
               <span class="dl-key dl-key-later">Later measured SOH</span>
               <span class="dl-key dl-key-model">Predicted EOL</span>
               <span class="dl-key dl-key-actual">Measured EOL</span>
+              <span id="rul-ci-key" class="dl-key dl-key-band" hidden>90% conformal EOL band</span>
               <span class="dl-key dl-key-threshold">80% EOL threshold</span>
             </div>
             <canvas id="rul-chart" class="dl-chart" role="img" aria-label="SOH history with the forecast issue cycle and predicted and measured end-of-life cycles"></canvas>
@@ -71,7 +78,7 @@
               <div><dt>Average error</dt><dd id="rul-mae"></dd></div>
               <div><dt>Largest error</dt><dd id="rul-max"></dd></div>
             </dl>
-            <div id="rul-contributors" class="dl-contributors" aria-label="Battery errors. Select a battery to inspect its forecast."></div>
+            <div id="rul-contributors" class="dl-contributors dl-contributors-scroll" aria-label="Battery errors. Select a battery to inspect its forecast."></div>
             <p class="dl-detail" id="rul-impact"></p>
           </aside>
         </div>
@@ -83,7 +90,7 @@
             <p class="dl-detail" id="rul-peer-note"></p>
             <div class="dl-legend"><span class="dl-key dl-key-measured">3C battery-9 (test)</span><span class="dl-key dl-key-model">3C battery-13 (development)</span></div>
             <canvas id="rul-peer-chart" class="dl-chart dl-small-chart" role="img" aria-label="Measured SOH of batteries 9 and 13 through the last complete cycle before the selected checkpoint"></canvas>
-            <p class="dl-detail">This comparison uses measured SOH. The model also sees charging and differential discharge signals.</p>
+            <p class="dl-detail">This comparison uses measured SOH. Notebook 26 separates 3C battery-9 from 3C battery-13 using solid-phase CV diffusion-tail kinetics, low-voltage discharge tail capacity, equilibrium OCV relaxation rebound, and CC intercalation signatures.</p>
           </section>
           <section class="study-panel" aria-labelledby="rul-compare-title">
             <h2 id="rul-compare-title">Models at this checkpoint</h2>
@@ -95,7 +102,125 @@
               </table>
             </div>
             <p class="dl-detail" id="rul-branches"></p>
+            <p class="dl-detail" id="rul-coverage-note" hidden></p>
           </section>
+        </div>
+      </section>
+
+      <section id="dl-rolling-panel" role="tabpanel" aria-labelledby="dl-rolling-tab" hidden>
+        <div class="study-panel dl-settings dl-rolling-settings">
+          <label>Battery<select id="rol-battery"></select></label>
+          <label>Forecast model<select id="rol-model"></select></label>
+          <label>Lifecycle stage<select id="rol-stage"></select></label>
+          <label>Rate cohort<select id="rol-cohort-filter">
+            <option value="All">All (2C + 3C)</option>
+            <option value="2C">2C fast charge</option>
+            <option value="3C">3C fast charge</option>
+          </select></label>
+          <div class="dl-controls">
+            <button type="button" id="rol-play" class="study-primary">Play</button>
+            <button type="button" id="rol-inspect-censored">Inspect censored 2C-4</button>
+          </div>
+        </div>
+
+        <dl class="dl-metrics">
+          <div class="study-panel"><dt id="rol-measured-label">Measured remaining life</dt><dd id="rol-measured"></dd><p class="dl-detail" id="rol-soh-now"></p></div>
+          <div class="study-panel"><dt>Forecast remaining life</dt><dd id="rol-predicted"></dd><p class="dl-detail" id="rol-ci"></p></div>
+          <div class="study-panel"><dt id="rol-error-label">Forecast error</dt><dd id="rol-error"></dd><p class="dl-detail" id="rol-direction"></p></div>
+        </dl>
+
+        <div class="dl-columns">
+          <section class="study-panel dl-chart-panel" aria-labelledby="rol-life-title">
+            <div class="dl-heading">
+              <h2 id="rol-life-title">Rolling RUL trajectory across battery life</h2>
+              <p class="dl-detail" id="rol-badge"></p>
+            </div>
+            <div class="dl-legend">
+              <span class="dl-key dl-key-measured" id="rol-key-truth">Measured RUL</span>
+              <span class="dl-key dl-key-model">Selected model</span>
+              <span class="dl-key dl-key-actual" id="rol-key-nb11">Notebook 11 baseline</span>
+              <span class="dl-key dl-key-band">Hybrid 90% conformal CI</span>
+            </div>
+            <canvas id="rol-chart" class="dl-chart" role="img" aria-label="Rolling remaining useful life predictions with 90 percent conformal uncertainty band across battery cycling"></canvas>
+            <label class="dl-slider">Issue checkpoint <output id="rol-position" for="rol-slider"></output>
+              <input type="range" id="rol-slider" min="0" value="0">
+            </label>
+            <p class="dl-detail" id="rol-context"></p>
+          </section>
+
+          <aside class="study-panel" aria-labelledby="rol-stage-title">
+            <h2 id="rol-stage-title">Lifecycle stage benchmark</h2>
+            <p class="dl-detail" id="rol-stage-cohort"></p>
+            <dl class="dl-side-stats">
+              <div><dt>Stage MAE</dt><dd id="rol-stage-mae"></dd></div>
+              <div><dt>Hybrid 90% CI cov.</dt><dd id="rol-stage-cov"></dd></div>
+            </dl>
+            <div class="study-scroll">
+              <table>
+                <thead><tr><th scope="col">Model</th><th scope="col">Stage MAE</th></tr></thead>
+                <tbody id="rol-model-comparison"></tbody>
+              </table>
+            </div>
+            <p class="dl-detail" id="rol-stage-note"></p>
+          </aside>
+        </div>
+
+        <section class="study-panel dl-soh-audit" aria-labelledby="rol-censored-title">
+          <h2 id="rol-censored-title">Right-censored survival audit (Fold 5 held-out)</h2>
+          <p class="dl-detail" id="rol-censored-summary"></p>
+        </section>
+      </section>
+
+      <section id="dl-mp-panel" role="tabpanel" aria-labelledby="dl-mp-tab" hidden>
+        <div class="study-panel dl-settings dl-mp-settings">
+          <label>Operating protocol<select id="mp-batch"></select></label>
+          <label>Checkpoint<select id="mp-cycle">
+            <option value="all">All (50, 100, 150)</option>
+            <option value="50">Cycle 50</option>
+            <option value="100">Cycle 100</option>
+            <option value="150">Cycle 150</option>
+          </select></label>
+          <label>Forecast model<select id="mp-model"></select></label>
+          <label>Selected checkpoint<select id="mp-record"></select></label>
+        </div>
+
+        <dl class="dl-metrics">
+          <div class="study-panel"><dt>Filtered cohort MAE</dt><dd id="mp-mae"></dd><p class="dl-detail" id="mp-vs-median"></p></div>
+          <div class="study-panel"><dt>Relative error (MAPE)</dt><dd id="mp-mape"></dd><p class="dl-detail" id="mp-coverage"></p></div>
+          <div class="study-panel"><dt>Inspected checkpoint</dt><dd id="mp-inspected-err"></dd><p class="dl-detail" id="mp-inspected-detail"></p></div>
+        </dl>
+
+        <div class="dl-columns">
+          <section class="study-panel dl-chart-panel" aria-labelledby="mp-chart-title">
+            <div class="dl-heading">
+              <h2 id="mp-chart-title">Predicted vs measured end-of-life across 5 protocols</h2>
+              <p class="dl-detail" id="mp-range-note"></p>
+            </div>
+            <div class="dl-legend">
+              <span class="dl-key dl-key-p2c">2C</span>
+              <span class="dl-key dl-key-p3c">3C</span>
+              <span class="dl-key dl-key-pr25">R2.5</span>
+              <span class="dl-key dl-key-pr3">R3</span>
+              <span class="dl-key dl-key-prw">RW</span>
+              <span id="mp-ci-key" class="dl-key dl-key-band">Selected 90% CI</span>
+              <span class="dl-key dl-key-threshold">1:1 parity</span>
+            </div>
+            <canvas id="mp-chart" class="dl-chart" role="img" aria-label="Predicted versus measured end-of-life cycles across five XJTU operating protocols"></canvas>
+            <p class="dl-detail" id="mp-context"></p>
+          </section>
+
+          <aside class="study-panel" aria-labelledby="mp-aside-title">
+            <h2 id="mp-aside-title">5-protocol generalization</h2>
+            <p class="dl-detail">46 verified cells (136 checkpoints) + 1 right-censored 2C cell = 47 XJTU batteries spanning 130–793 cycles.</p>
+            <div class="study-scroll">
+              <table class="dl-compact-table">
+                <thead><tr><th scope="col">Protocol</th><th scope="col">Cells</th><th scope="col">MAE (cyc)</th><th scope="col">Max (cyc)</th><th scope="col">Med (cyc)</th><th scope="col">MAPE</th></tr></thead>
+                <tbody id="mp-protocol-table"></tbody>
+              </table>
+            </div>
+            <h3 class="dl-subheading">Largest errors in active filter</h3>
+            <div id="mp-contributors" class="dl-contributors dl-contributors-scroll" aria-label="Checkpoint errors in active protocol filter"></div>
+          </aside>
         </div>
       </section>
 
@@ -157,7 +282,7 @@
         </section>
       </section>
     </div>
-    <footer class="dl-footer">XJTU recorded data · Notebook 24 estimates current SOH · Notebook 25 forecasts remaining life.</footer>
+    <footer class="dl-footer">XJTU recorded data · Notebook 24 estimates current SOH · Notebooks 25 &amp; 26 forecast early, rolling, right-censored, and 5-protocol remaining life.</footer>
   </main>
   <!-- DL_RESULTS -->
 </body>

@@ -1,0 +1,129 @@
+cell_id,cycle,protocol,model,observed_eol_cycle,observed_rul_cycles,predicted_rul_cycles,abs_err
+XJTU_2C_battery-5,50,completed_history,PBT frozen,401,351.0,330.46237,20.53762999999998
+XJTU_2C_battery-5,100,completed_history,PBT frozen,401,301.0,281.883,19.11700000000002
+XJTU_3C_battery-1,50,completed_history,PBT frozen,298,248.0,238.28558,9.71441999999999
+XJTU_3C_battery-1,100,completed_history,PBT frozen,298,198.0,190.08362,7.916380000000004
+XJTU_3C_battery-9,50,completed_history,PBT frozen,286,236.0,182.1452,53.85480000000001
+XJTU_3C_battery-9,100,completed_history,PBT frozen,286,186.0,142.70166,43.298339999999996
+XJTU_3C_battery-12,50,completed_history,PBT frozen,211,161.0,151.3758,9.624200000000002
+XJTU_3C_battery-12,100,completed_history,PBT frozen,211,111.0,111.75903,0.7590299999999957
+XJTU_2C_battery-5,50,completed_history,PBT + adapter,401,351.0,347.98715,3.0128500000000145
+XJTU_2C_battery-5,100,completed_history,PBT + adapter,401,301.0,303.24622,2.246219999999994
+XJTU_3C_battery-1,50,completed_history,PBT + adapter,298,248.0,242.74573,5.254269999999991
+XJTU_3C_battery-1,100,completed_history,PBT + adapter,298,198.0,197.36365,0.6363499999999931
+XJTU_3C_battery-9,50,completed_history,PBT + adapter,286,236.0,177.10516,58.89483999999999
+XJTU_3C_battery-9,100,completed_history,PBT + adapter,286,186.0,141.50134,44.49866
+XJTU_3C_battery-12,50,completed_history,PBT + adapter,211,161.0,138.97278,22.02722
+XJTU_3C_battery-12,100,completed_history,PBT + adapter,211,111.0,102.8996,8.100399999999993
+XJTU_2C_battery-5,50,current_charge,Notebook 11,401,351.0,355.97142760303916,4.97142760303916
+XJTU_2C_battery-5,100,current_charge,Notebook 11,401,301.0,302.2638473053893,1.2638473053892767
+XJTU_3C_battery-1,50,current_charge,Notebook 11,298,248.0,249.58977296530344,1.589772965303439
+XJTU_3C_battery-1,100,current_charge,Notebook 11,298,198.0,197.24008260036257,0.7599173996374304
+XJTU_3C_battery-9,50,current_charge,Notebook 11,286,236.0,203.5809859275201,32.41901407247991
+XJTU_3C_battery-9,100,current_charge,Notebook 11,286,186.0,148.3849934220742,37.61500657792581
+XJTU_3C_battery-12,50,current_charge,Notebook 11,211,161.0,179.54647017234697,18.54647017234697
+XJTU_3C_battery-12,100,current_charge,Notebook 11,211,111.0,147.4375531017114,36.43755310171139
+XJTU_2C_battery-5,50,completed_history,Protocol median,401,351.0,353.0,2.0
+XJTU_2C_battery-5,50,current_charge,Protocol median,401,351.0,353.0,2.0
+XJTU_2C_battery-5,100,completed_history,Protocol median,401,301.0,303.0,2.0
+XJTU_2C_battery-5,100,current_charge,Protocol median,401,301.0,303.0,2.0
+XJTU_3C_battery-1,50,completed_history,Protocol median,298,248.0,227.0,21.0
+XJTU_3C_battery-1,50,current_charge,Protocol median,298,248.0,227.0,21.0
+XJTU_3C_battery-1,100,completed_history,Protocol median,298,198.0,177.0,21.0
+XJTU_3C_battery-1,100,current_charge,Protocol median,298,198.0,177.0,21.0
+XJTU_3C_battery-12,50,completed_history,Protocol median,211,161.0,227.0,66.0
+XJTU_3C_battery-12,50,current_charge,Protocol median,211,161.0,227.0,66.0
+XJTU_3C_battery-12,100,completed_history,Protocol median,211,111.0,177.0,66.0
+XJTU_3C_battery-12,100,current_charge,Protocol median,211,111.0,177.0,66.0
+XJTU_3C_battery-9,50,completed_history,Protocol median,286,236.0,227.0,9.0
+XJTU_3C_battery-9,50,current_charge,Protocol median,286,236.0,227.0,9.0
+XJTU_3C_battery-9,100,completed_history,Protocol median,286,186.0,177.0,9.0
+XJTU_3C_battery-9,100,current_charge,Protocol median,286,186.0,177.0,9.0
+XJTU_2C_battery-5,50,completed_history,Matérn GP,401,351.0,353.54139570518356,2.541395705183561
+XJTU_2C_battery-5,50,current_charge,Matérn GP,401,351.0,353.48606475476265,2.4860647547626513
+XJTU_2C_battery-5,100,completed_history,Matérn GP,401,301.0,307.87084279914006,6.870842799140064
+XJTU_2C_battery-5,100,current_charge,Matérn GP,401,301.0,307.7297525756818,6.7297525756818
+XJTU_3C_battery-1,50,completed_history,Matérn GP,298,248.0,249.59315736439797,1.5931573643979675
+XJTU_3C_battery-1,50,current_charge,Matérn GP,298,248.0,250.0400892630916,2.040089263091602
+XJTU_3C_battery-1,100,completed_history,Matérn GP,298,198.0,200.74080903864973,2.7408090386497292
+XJTU_3C_battery-1,100,current_charge,Matérn GP,298,198.0,201.01783462352947,3.017834623529467
+XJTU_3C_battery-12,50,completed_history,Matérn GP,211,161.0,166.17581130842407,5.175811308424073
+XJTU_3C_battery-12,50,current_charge,Matérn GP,211,161.0,166.15688199267063,5.156881992670634
+XJTU_3C_battery-12,100,completed_history,Matérn GP,211,111.0,116.44070266875441,5.440702668754412
+XJTU_3C_battery-12,100,current_charge,Matérn GP,211,111.0,116.43674578612585,5.436745786125854
+XJTU_3C_battery-9,50,completed_history,Matérn GP,286,236.0,171.19041678482898,64.80958321517102
+XJTU_3C_battery-9,50,current_charge,Matérn GP,286,236.0,171.59051292425832,64.40948707574168
+XJTU_3C_battery-9,100,completed_history,Matérn GP,286,186.0,130.4568537960057,55.5431462039943
+XJTU_3C_battery-9,100,current_charge,Matérn GP,286,186.0,130.26413025315497,55.735869746845026
+XJTU_2C_battery-5,50,completed_history,Trajectory Transformer,401,351.0,350.901611328125,0.098388671875
+XJTU_2C_battery-5,50,current_charge,Trajectory Transformer,401,351.0,350.8223876953125,0.1776123046875
+XJTU_2C_battery-5,100,completed_history,Trajectory Transformer,401,301.0,301.7165222167969,0.716522216796875
+XJTU_2C_battery-5,100,current_charge,Trajectory Transformer,401,301.0,301.8670349121094,0.867034912109375
+XJTU_3C_battery-1,50,completed_history,Trajectory Transformer,298,248.0,254.3544464111328,6.3544464111328125
+XJTU_3C_battery-1,50,current_charge,Trajectory Transformer,298,248.0,254.3954620361328,6.3954620361328125
+XJTU_3C_battery-1,100,completed_history,Trajectory Transformer,298,198.0,199.3580322265625,1.3580322265625
+XJTU_3C_battery-1,100,current_charge,Trajectory Transformer,298,198.0,199.61573791503906,1.6157379150390625
+XJTU_3C_battery-12,50,completed_history,Trajectory Transformer,211,161.0,154.67347717285156,6.3265228271484375
+XJTU_3C_battery-12,50,current_charge,Trajectory Transformer,211,161.0,153.6009063720703,7.3990936279296875
+XJTU_3C_battery-12,100,completed_history,Trajectory Transformer,211,111.0,106.12784576416016,4.872154235839844
+XJTU_3C_battery-12,100,current_charge,Trajectory Transformer,211,111.0,105.54287719726562,5.457122802734375
+XJTU_3C_battery-9,50,completed_history,Trajectory Transformer,286,236.0,175.42564392089844,60.57435607910156
+XJTU_3C_battery-9,50,current_charge,Trajectory Transformer,286,236.0,175.07144165039062,60.928558349609375
+XJTU_3C_battery-9,100,completed_history,Trajectory Transformer,286,186.0,124.05147552490234,61.948524475097656
+XJTU_3C_battery-9,100,current_charge,Trajectory Transformer,286,186.0,123.03399658203125,62.96600341796875
+XJTU_2C_battery-5,50,completed_history,Charge + differential ensemble,401,351.0,349.79456403038137,1.2054359696186339
+XJTU_3C_battery-1,50,completed_history,Charge + differential ensemble,298,248.0,255.7694058252623,7.769405825262311
+XJTU_3C_battery-9,50,completed_history,Charge + differential ensemble,286,236.0,191.93007049271978,44.06992950728022
+XJTU_3C_battery-12,50,completed_history,Charge + differential ensemble,211,161.0,163.6411949923558,2.6411949923557927
+XJTU_2C_battery-5,100,completed_history,Charge + differential ensemble,401,301.0,299.79456403038137,1.2054359696186339
+XJTU_3C_battery-1,100,completed_history,Charge + differential ensemble,298,198.0,205.7694058252623,7.769405825262311
+XJTU_3C_battery-9,100,completed_history,Charge + differential ensemble,286,186.0,141.93007049271978,44.06992950728022
+XJTU_3C_battery-12,100,completed_history,Charge + differential ensemble,211,111.0,113.64119499235579,2.6411949923557927
+XJTU_2C_battery-5,50,completed_history,PIDegradationNet (DL),401,351.0,352.90177314557417,1.9017731455741682
+XJTU_2C_battery-5,50,completed_history,StateAwareGP,401,351.0,352.4678188643812,1.4678188643811723
+XJTU_2C_battery-5,50,completed_history,Hybrid PI-Transformer,401,351.0,352.7932845752759,1.7932845752758908
+XJTU_3C_battery-1,50,completed_history,PIDegradationNet (DL),298,248.0,250.79817697765515,2.798176977655146
+XJTU_3C_battery-1,50,completed_history,StateAwareGP,298,248.0,250.42427875728902,2.4242787572890165
+XJTU_3C_battery-1,50,completed_history,Hybrid PI-Transformer,298,248.0,250.7047024225636,2.7047024225635994
+XJTU_3C_battery-9,50,completed_history,PIDegradationNet (DL),286,236.0,211.87380113993322,24.12619886006678
+XJTU_3C_battery-9,50,completed_history,StateAwareGP,286,236.0,211.85804880142643,24.141951198573565
+XJTU_3C_battery-9,50,completed_history,Hybrid PI-Transformer,286,236.0,211.86986305530652,24.130136944693476
+XJTU_3C_battery-12,50,completed_history,PIDegradationNet (DL),211,161.0,183.9890946439382,22.989094643938188
+XJTU_3C_battery-12,50,completed_history,StateAwareGP,211,161.0,185.04959542935183,24.049595429351825
+XJTU_3C_battery-12,50,completed_history,Hybrid PI-Transformer,211,161.0,184.2542198402916,23.254219840291597
+XJTU_2C_battery-5,100,completed_history,PIDegradationNet (DL),401,301.0,302.0755432570683,1.0755432570683183
+XJTU_2C_battery-5,100,completed_history,StateAwareGP,401,301.0,301.561928320612,0.5619283206120258
+XJTU_2C_battery-5,100,completed_history,Hybrid PI-Transformer,401,301.0,301.9471395229542,0.9471395229542168
+XJTU_3C_battery-1,100,completed_history,PIDegradationNet (DL),298,198.0,202.42805675502206,4.428056755022055
+XJTU_3C_battery-1,100,completed_history,StateAwareGP,298,198.0,201.62329645264919,3.6232964526491855
+XJTU_3C_battery-1,100,completed_history,Hybrid PI-Transformer,298,198.0,202.22686667942884,4.226866679428838
+XJTU_3C_battery-9,100,completed_history,PIDegradationNet (DL),286,186.0,168.03538782021047,17.964612179789526
+XJTU_3C_battery-9,100,completed_history,StateAwareGP,286,186.0,168.04227209599708,17.957727904002923
+XJTU_3C_battery-9,100,completed_history,Hybrid PI-Transformer,286,186.0,168.03710888915714,17.96289111084286
+XJTU_3C_battery-12,100,completed_history,PIDegradationNet (DL),211,111.0,136.1299760283255,25.1299760283255
+XJTU_3C_battery-12,100,completed_history,StateAwareGP,211,111.0,137.3548653219955,26.354865321995504
+XJTU_3C_battery-12,100,completed_history,Hybrid PI-Transformer,211,111.0,136.436198351743,25.436198351743002
+XJTU_2C_battery-5,50,current_charge,PIDegradationNet (DL),401,351.0,353.2854972567206,2.285497256720589
+XJTU_2C_battery-5,50,current_charge,StateAwareGP,401,351.0,352.95023953231515,1.9502395323151518
+XJTU_2C_battery-5,50,current_charge,Hybrid PI-Transformer,401,351.0,353.20168282561923,2.20168282561923
+XJTU_3C_battery-1,50,current_charge,PIDegradationNet (DL),298,248.0,251.34442265024046,3.3444226502404604
+XJTU_3C_battery-1,50,current_charge,StateAwareGP,298,248.0,250.9299479513058,2.9299479513057918
+XJTU_3C_battery-1,50,current_charge,Hybrid PI-Transformer,298,248.0,251.24080397550682,3.2408039755068216
+XJTU_3C_battery-9,50,current_charge,PIDegradationNet (DL),286,236.0,211.65817988215395,24.341820117846055
+XJTU_3C_battery-9,50,current_charge,StateAwareGP,286,236.0,211.4822187290373,24.5177812709627
+XJTU_3C_battery-9,50,current_charge,Hybrid PI-Transformer,286,236.0,211.61418959387478,24.385810406125216
+XJTU_3C_battery-12,50,current_charge,PIDegradationNet (DL),211,161.0,184.9341968866996,23.934196886699596
+XJTU_3C_battery-12,50,current_charge,StateAwareGP,211,161.0,185.83393533095747,24.833935330957473
+XJTU_3C_battery-12,50,current_charge,Hybrid PI-Transformer,211,161.0,185.15913149776406,24.159131497764065
+XJTU_2C_battery-5,100,current_charge,PIDegradationNet (DL),401,301.0,301.7336849903048,0.7336849903048233
+XJTU_2C_battery-5,100,current_charge,StateAwareGP,401,301.0,301.2428516296763,0.24285162967629503
+XJTU_2C_battery-5,100,current_charge,Hybrid PI-Transformer,401,301.0,301.6109766501477,0.610976650147677
+XJTU_3C_battery-1,100,current_charge,PIDegradationNet (DL),298,198.0,203.1029491967642,5.1029491967642
+XJTU_3C_battery-1,100,current_charge,StateAwareGP,298,198.0,202.20223460186304,4.20223460186304
+XJTU_3C_battery-1,100,current_charge,Hybrid PI-Transformer,298,198.0,202.87777054803888,4.877770548038882
+XJTU_3C_battery-9,100,current_charge,PIDegradationNet (DL),286,186.0,168.35176475006614,17.64823524993386
+XJTU_3C_battery-9,100,current_charge,StateAwareGP,286,186.0,168.2350019908144,17.764998009185604
+XJTU_3C_battery-9,100,current_charge,Hybrid PI-Transformer,286,186.0,168.3225740602532,17.677425939746797
+XJTU_3C_battery-12,100,current_charge,PIDegradationNet (DL),211,111.0,136.45748912647872,25.45748912647872
+XJTU_3C_battery-12,100,current_charge,StateAwareGP,211,111.0,137.51938990849072,26.519389908490723
+XJTU_3C_battery-12,100,current_charge,Hybrid PI-Transformer,211,111.0,136.72296432198172,25.72296432198172
