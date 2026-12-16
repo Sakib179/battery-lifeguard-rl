@@ -9,7 +9,7 @@ from sklearn.gaussian_process.kernels import Matern
 from sklearn.linear_model import Ridge
 from sklearn.model_selection import StratifiedKFold
 
-from xjtu_charge_preprocessing import by_cycle, cutoff_features, read_battery
+from .xjtu_charge_preprocessing import by_cycle, cutoff_features, read_battery
 
 
 CAPACITY_GRID = np.linspace(0.07, 1.53, 161)
