@@ -17,6 +17,8 @@ docker compose --profile demo up --build presentation
 
 Open [Streamlit on port 8501](http://127.0.0.1:8501/) and use **Play** or **Next** to advance. Stop the service with `Ctrl+C`.
 
+Select **RUL · Notebook 29** to replay the new forecasts alongside recorded remaining life and the earlier model. Choose a study, filter by stage, available measurements or protocol, then pick a battery. The chart follows that battery. The benchmark below it summarizes the selected group.
+
 ![Streamlit charging comparison at cycle 15 showing 147.5 minutes saved and the energy target met](docs/screenshots/charging-replay.png)
 
 **Charging simulation.** Select **Charging → Battery 71 · start 11** and press **Next** three times. Fixed-budget MPC saves **147.5 minutes** in this scenario and delivers **89.49 Wh** against an **85.91 Wh** target. The fixed 1C comparison delivers **95.46 Wh**. [Presenter walkthrough](docs/live-presentation.md)
@@ -66,7 +68,9 @@ docker compose exec lifeguard python -m tracking --store /var/lib/lifeguard/mlfl
 
 ## Explore the battery forecasts
 
-Open the [local replay](simulation/deep-learning.html) in a browser or use the Docker service above. **Early RUL** compares forecasts at cycles 50 and 100 on 22 batteries in five folds or a separate four-battery test. **Current SOH** shows measured and estimated health.
+Open the [local replay](simulation/deep-learning.html#results) in a browser or use [Notebook 29 results in Docker](http://127.0.0.1:5501/simulation/deep-learning.html#results). Select any results row to inspect the largest absolute error in that group. **Early RUL** compares forecasts at cycles 50 and 100 on 22 batteries in five folds or a separate four-battery test. **Current SOH** shows measured and estimated health.
+
+![Notebook 29 simulation comparing early, rolling and multi-protocol forecast errors to the previous models](docs/screenshots/notebook-29-results.png)
 
 In [Rolling RUL](http://127.0.0.1:5501/simulation/deep-learning.html#rolling), compare Notebook 29 with Notebook 28. Choose a battery and press **Play**. Select **Final 20 cycles** to inspect late forecasts, **Show absolute error** to see the 20-cycle target or **Inspect largest error** to jump to the worst miss. Each verified battery carries equal weight. The battery without a verified end of life is available for playback only.
 

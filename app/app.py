@@ -13,11 +13,15 @@ PALETTE = {
     "Fixed 1C": "#777e8d",
     "Adaptive": "#007e74",
     "Recorded": "#166b98",
+    "Notebook 26": "#777e8d", "Notebook 28": "#777e8d", "Notebook 29": "#007e74",
     "First forecast": "#777e8d",
     "Latest forecast": "#b4561e",
     "Health estimate": "#b4561e",
 }
-DASHES = {"First forecast": [2, 4], "Latest forecast": [7, 4], "Health estimate": [7, 4]}
+DASHES = {
+    "Notebook 26": [2, 4], "Notebook 28": [2, 4], "Notebook 29": [7, 4],
+    "First forecast": [2, 4], "Latest forecast": [7, 4], "Health estimate": [7, 4],
+}
 CONTROLLERS = {
     "Lookahead": "lookahead:0",
     "Forecast MPC": "mpc:0",
@@ -313,6 +317,70 @@ def battery_life(data):
     playback([point["cycle"] for point in points], lambda cycle: f"Current reading · cycle {cycle}", render, controls)
 
 
+def remaining_life(data):
+    view_label("Remaining useful life", "Notebook 29 · Recorded XJTU forecasts")
+    study, setting, battery = st.columns([1, 1.35, 1.2])
+    studies = {"Rolling RUL": "rolling", "Early · 22 batteries": "early",
+               "Early · 4 fixed batteries": "fixed", "Multi-protocol": "multi"}
+    section = studies[study.selectbox("Study", list(studies), on_change=reset)]
+    group = [r for r in data["records"] if r["section"] == section]
+    scores = [r for r in data["scores"] if r["section"] == section]
+    batch = "All"
+    if section == "rolling":
+        stages = {"All updates": "overall", "Cycles 50–90": "early", "Cycles 100–180": "mid",
+                  "SOH at or below 88%": "knee", "Final 50 cycles": "final50", "Final 20 cycles": "final20"}
+        stage = stages[setting.selectbox("Life stage", list(stages), on_change=reset)]
+        group = [r for r in group if stage in r["stages"]]
+        scores = [r for r in scores if r["subset"] == stage]
+    elif section == "multi":
+        batch = setting.selectbox("Protocol", ["All", "2C", "3C", "R2.5", "R3", "RW"], on_change=reset)
+        group = [r for r in group if batch == "All" or r["batch"] == batch]
+        scores = [r for r in scores if r["batch"] == batch and r["subset"] == "overall"]
+    else:
+        inputs = {"History + current charge": "current_charge", "Completed cycles only": "completed_history"}
+        cutoff = inputs[setting.selectbox("Available data", list(inputs), on_change=reset)]
+        group = [r for r in group if r["protocol"] == cutoff]
+        scores = [r for r in scores if r["protocol"] == cutoff]
+    cells = list(dict.fromkeys(r["cell"] for r in group))
+    cell = battery.selectbox("Battery", cells, format_func=battery_name, on_change=reset)
+    points = [r for r in group if r["cell"] == cell]
+    info, controls = st.columns([3, 2], vertical_alignment="bottom")
+    baseline = "Notebook 28" if section == "rolling" else "Notebook 26"
+    info.caption(f"Compare {baseline} with Notebook 29 at the same recorded checkpoints. Lower error is better.")
+
+    def render(frame):
+        point = points[frame]
+        actual = point["actual"]
+        error = abs(point["forecast"] - actual)
+        old_error = abs(point["previous"] - actual)
+        measured, predicted, latest = st.columns(3)
+        measured.metric("Recorded cycles left", number(actual, digits=0), border=True)
+        predicted.metric("Notebook 29 estimate", number(point["forecast"]), border=True)
+        latest.metric("Absolute error in cycles", number(error), delta=f"{error-old_error:+.2f} vs {baseline}",
+                      delta_color="inverse", border=True)
+        trace = [{"cycle": r["cycle"], "series": name, "value": r[key]} for r in points[:frame+1]
+                 for name, key in (("Recorded", "actual"), (baseline, "previous"), ("Notebook 29", "forecast"))]
+        trend(trace, ["Recorded", baseline, "Notebook 29"], "Cycles left", "Forecast cycle",
+              ticks=[r["cycle"] for r in points] if 1 < len(points) <= 5 else None)
+        score = next(s for s in scores if s["subset"] == str(point["cycle"])) if section in ("early", "fixed") else scores[0]
+        scope = f'cycle {point["cycle"]}' if section in ("early", "fixed") else (
+            "all checkpoints" if section == "multi" else "selected stage")
+        st.markdown(f'**Benchmark · {scope}** &nbsp; {score["cells"]} batteries · {score["count"]} forecasts')
+        old, new = score["previous"], score["current"]
+        metric = "mape" if section == "multi" else "mae"
+        label = "Lifetime-relative error" if section == "multi" else "Average error"
+        unit = "%" if section == "multi" else " cycles"
+        st.markdown(f'{baseline} → Notebook 29 &nbsp; · &nbsp; {label} '
+                    f'{old[metric]:.2f} → **{new[metric]:.2f}{unit}** &nbsp; · &nbsp; '
+                    f'Largest error {old["maximum"]:.2f} → **{new["maximum"]:.2f} cycles**')
+        if section == "multi":
+            st.caption("Relative error is averaged over checkpoints using recorded lifetime. R2.5 and RW keep the early end-of-life estimate.")
+        elif section == "rolling":
+            st.caption("Each battery counts equally. The final 20 and 50 groups use recorded remaining life for evaluation only.")
+
+    playback([p["cycle"] for p in points], lambda cycle: f"Forecast at cycle {cycle}", render, controls)
+
+
 def main():
     st.set_page_config(page_title="LifeGuard-RL | Live Battery Dashboard", page_icon="🔋", layout="wide")
     st.html("""
@@ -339,12 +407,17 @@ def main():
         st.stop()
     navigation, discharge_navigation = st.columns([3, 2])
     with navigation:
-        view = st.radio("Demonstration", ["Charging", "Discharging", "Battery life"], horizontal=True,
+        views = ["Charging", "Discharging", "Battery life"]
+        if data.get("attention"):
+            views.append("RUL · Notebook 29")
+        view = st.radio("Demonstration", views, horizontal=True,
                         label_visibility="collapsed", key="view", on_change=reset)
     if view == "Charging":
         charging(data["charging"])
     elif view == "Discharging":
         discharge(data["discharge"], discharge_navigation)
+    elif view == "RUL · Notebook 29":
+        remaining_life(data["attention"])
     else:
         battery_life(data["health"])
 
