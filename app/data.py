@@ -6,6 +6,7 @@ from pathlib import Path
 
 from simulation.build_dashboard import load_controller_replay, load_results
 from simulation.dl_data import RUL_ATTENTION, ROLLING_STAGES, attention_comparison, cell_sort_key, number, rows
+from simulation.dl_data import SOH_ATTENTION, SOH_ATTENTION_MODELS, optional, soh_summary
 from simulation.study_data import load_discharge
 
 
@@ -57,6 +58,24 @@ def load_attention():
     return {"scores": scores, "records": records}
 
 
+def load_current_soh():
+    path = SOH_ATTENTION / "soh_predictions.csv"
+    if not path.is_file():
+        return None
+    records = rows(path)
+    models = {**SOH_ATTENTION_MODELS, "state_space_soh_pct": "24 · Refit state-space"}
+    groups = {"Full curve": records, "First 10 cycles": [r for r in records if int(r["cycle"]) <= 10],
+              "Last 20 cycles": [r for r in records if r["last_20"] == "True"]}
+    metrics = {window: {k: soh_summary(group, k) for k in models} for window, group in groups.items()}
+    traces = {}
+    for r in sorted(records, key=lambda r: (cell_sort_key(r["cell_id"]), int(r["cycle"]))):
+        traces.setdefault(r["cell_id"], []).append({
+            "cycle": int(r["cycle"]), "actual": number(r["observed_soh_pct"]),
+            "alarm": optional(r["alarm_s"]), **{k: number(r[k]) for k in models},
+        })
+    return dict(models=models, metrics=metrics, traces=traces)
+
+
 def collect_data():
     charging = load_controller_replay()
     discharge = load_discharge()
@@ -75,6 +94,7 @@ def collect_data():
         },
         "health": load_health(load_results()),
         "attention": load_attention(),
+        "current_soh": load_current_soh(),
     }
 
 

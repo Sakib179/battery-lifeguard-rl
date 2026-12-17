@@ -19,6 +19,8 @@ Open [Streamlit on port 8501](http://127.0.0.1:8501/) and use **Play** or **Next
 
 Select **RUL · Notebook 29** to replay the new forecasts alongside recorded remaining life and the earlier model. Choose a study, filter by stage, available measurements or protocol, then pick a battery. The chart follows that battery. The benchmark below it summarizes the selected group.
 
+Select **SOH · Notebook 30** for current health. Choose **30 · Online attention** for a model that uses prior discharges and can update under load. Choose **30 · Charge only** for a prediction before load without prior discharge measurements. **Largest error** jumps to the worst case for the chosen model and window.
+
 ![Streamlit charging comparison at cycle 15 showing 147.5 minutes saved and the energy target met](docs/screenshots/charging-replay.png)
 
 **Charging simulation.** Select **Charging → Battery 71 · start 11** and press **Next** three times. Fixed-budget MPC saves **147.5 minutes** in this scenario and delivers **89.49 Wh** against an **85.91 Wh** target. The fixed 1C comparison delivers **95.46 Wh**. [Presenter walkthrough](docs/live-presentation.md)
@@ -68,6 +70,10 @@ docker compose exec lifeguard python -m tracking --store /var/lib/lifeguard/mlfl
 
 ## Explore the battery forecasts
 
+Open [Current SOH](simulation/deep-learning.html#soh) locally or [in Docker](http://127.0.0.1:5501/simulation/deep-learning.html#soh). Select **Inspect flagged discharge** to see the one case where an online voltage alarm changed the estimate. The partial-discharge estimate comes later, typically after 56 minutes of discharge. [Training and replay instructions](notebooks_dl/README.md#reproduce-notebook-30)
+
+![Notebook 30 replay with the largest online SOH error, the 1 pp target and the model comparison](docs/screenshots/notebook-30-soh.png)
+
 Open the [local replay](simulation/deep-learning.html#results) in a browser or use [Notebook 29 results in Docker](http://127.0.0.1:5501/simulation/deep-learning.html#results). Select any results row to inspect the largest absolute error in that group. **Early RUL** compares forecasts at cycles 50 and 100 on 22 batteries in five folds or a separate four-battery test. **Current SOH** shows measured and estimated health.
 
 ![Notebook 29 simulation comparing early, rolling and multi-protocol forecast errors to the previous models](docs/screenshots/notebook-29-results.png)
@@ -82,6 +88,7 @@ MAE means mean absolute error. SOH error is in percentage points (pp) and RUL er
 
 | Task | Selected approach | Verified result |
 | --- | --- | --- |
+| Current SOH on 23 XJTU batteries | [Notebook 30](notebooks_dl/30-xjtu-attention-soh.ipynb) temporal attention with prior discharges and a voltage alarm | **0.0301 pp** battery-balanced MAE and **0.5338 pp** maximum across 6,937 observations. Without the during-discharge alarm update, the maximum was **2.3958 pp**. [Report](reports/lifeguard_xjtu_attention_soh_results/summary.md) |
 | Exploratory RUL study | [Notebook 29](notebooks_dl/29-xjtu-attention-rul.ipynb) attention hybrid with ridge regression for fixed-rate 2C | With current charge available, early MAE was **5.31** and **4.55 cycles** at cycles 50 and 100. Rolling MAE fell from **6.85 to 4.27 cycles**. Five-protocol lifetime-relative error fell from **5.61% to 2.21%**. [Results](reports/lifeguard_xjtu_attention_rul_results/summary.md) |
 | Current SOH and rolling RUL | **Notebook 11** rolling forecasts | Current SOH MAE **0.045 pp (2C)** and **0.044 pp (3C)**. RUL MAE **7.36** and **12.64 cycles**, respectively. [Results](reports/lifeguard_rolling_forecasts_results/summary.md) |
 | Full SOH curve from cycle 100 | **Notebook 12** revised fixed forecast | Charge-based full-curve MAE **0.576 pp (2C)** and **1.141 pp (3C)**. [Results](reports/lifeguard_fixed_soh_forecast_results/summary.md) |

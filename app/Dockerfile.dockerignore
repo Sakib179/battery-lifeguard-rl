@@ -47,3 +47,4 @@ reports/**
 !reports/lifeguard_xjtu_attention_rul_results/fixed.csv
 !reports/lifeguard_xjtu_attention_rul_results/rolling.csv
 !reports/lifeguard_xjtu_attention_rul_results/multi.csv
+!reports/lifeguard_xjtu_attention_soh_results/soh_predictions.csv

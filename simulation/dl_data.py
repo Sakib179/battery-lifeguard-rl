@@ -10,6 +10,7 @@ from statistics import mean, median
 REPORTS = Path(__file__).resolve().parents[1] / "reports"
 SOH_ARCHIVE = REPORTS / "lifeguard_xjtu_soh_v4_results"
 SOH_CURRENT = REPORTS / "lifeguard_xjtu_soh_v4_only_results"
+SOH_ATTENTION = REPORTS / "lifeguard_xjtu_attention_soh_results"
 RUL_EARLY = REPORTS / "lifeguard_xjtu_rul_early_results"
 RUL_DIAGNOSTIC = REPORTS / "lifeguard_xjtu_rul_diagnostic_results"
 RUL_PROGNOSTICS = REPORTS / "lifeguard_xjtu_rul_deep_prognostics_results"
@@ -20,6 +21,13 @@ EOL_AUDIT = REPORTS / "lifeguard_rul_charge_features_results" / "eol_audit.csv"
 PROGNOSTIC_MODELS = ("PIDegradationNet (DL)", "StateAwareGP", "Hybrid PI-Transformer")
 BATCH_ORDER = {"2C": 0, "3C": 1, "R2.5": 2, "R3": 3, "RW": 4}
 
+SOH_ATTENTION_MODELS = {
+    "online_soh_pct": "30 · Online attention",
+    "history_soh_pct": "30 · Charge + history",
+    "charge30_soh_pct": "30 · Charge only",
+    "charge_alarm_soh_pct": "30 · Charge + alarm",
+    "partial_soh_pct": "30 · Partial discharge",
+}
 SOH_MODELS = {
     "hybrid_soh_pct": "V4 causal fusion",
     "state_space_soh_pct": "Refit state-space",
@@ -98,8 +106,39 @@ def soh_summary(group, column):
     }
 
 
+def add_soh_attention(records):
+    """Require one prediction per original test cycle with the same fold and label."""
+    if not SOH_ATTENTION.is_dir():
+        return SOH_MODELS
+    lookup = {}
+    for row in rows(SOH_ATTENTION / "soh_predictions.csv"):
+        key = row["cell_id"], int(row["cycle"])
+        if key in lookup:
+            raise ValueError(f"Duplicate Notebook 30 prediction at {key}")
+        lookup[key] = row
+    for row in records:
+        key = row["cell_id"], int(row["cycle"])
+        result = lookup.pop(key, None)
+        if (not result or result["fold"] != row["fold"] or
+                not isclose(number(result["observed_soh_pct"]), number(row["observed_soh_pct"]),
+                            abs_tol=1e-7, rel_tol=0)):
+            raise ValueError(f"Notebook 30 cohort, fold or SOH mismatch at {key}")
+        row.update({name: number(result[name]) for name in SOH_ATTENTION_MODELS})
+        seconds, delivered = optional(result["alarm_s"]), optional(result["alarm_pp"])
+        if (seconds is None) != (delivered is None):
+            raise ValueError(f"Incomplete Notebook 30 voltage alarm at {key}")
+        if seconds is not None:
+            if seconds < 0 or delivered < 0:
+                raise ValueError(f"Invalid Notebook 30 voltage alarm at {key}")
+            row["alarm"] = dict(seconds=seconds, delivered=delivered)
+    if lookup:
+        raise ValueError("Unmatched Notebook 30 predictions")
+    return {**SOH_ATTENTION_MODELS, **SOH_MODELS}
+
+
 def load_soh(directory):
     records = rows(directory / "soh_predictions.csv")
+    models = add_soh_attention(records)
     by_cell = defaultdict(list)
     for row in records:
         by_cell[row["cell_id"]].append(row)
@@ -125,7 +164,7 @@ def load_soh(directory):
     conflicts = [row for row in records if row["phase_conflict"] == "True"]
     metrics = {
         column: {name: soh_summary(group, column) for name, group in groups.items()}
-        for column in SOH_MODELS
+        for column in models
     }
 
     cells = {}
@@ -143,8 +182,9 @@ def load_soh(directory):
             "cycles": cycles,
             "measured": [round(number(row["observed_soh_pct"]), 4) for row in trace],
             "predictions": {
-                column: [round(number(row[column]), 5) for row in trace] for column in SOH_MODELS
+                column: [round(number(row[column]), 6) for row in trace] for column in models
             },
+            "alarms": {int(row["cycle"]): row["alarm"] for row in trace if "alarm" in row},
             "last": [int(row["cycle"]) for row in trace if row["last_20"] == "True"],
             "flags": {cycle: flags[cell, cycle] for cycle in cycles if (cell, cycle) in flags},
             "chargeFlags": [int(row["cycle"]) for row in trace if row["usable_charge"] == "False"],
@@ -153,7 +193,7 @@ def load_soh(directory):
     if not flags.keys() <= {(cell, cycle) for cell, trace in cells.items() for cycle in trace["cycles"]}:
         raise ValueError("A flagged discharge label is missing from the SOH predictions.")
     return {
-        "models": SOH_MODELS, "cells": cells, "metrics": metrics, "report": directory.name,
+        "models": models, "cells": cells, "metrics": metrics, "report": directory.name,
         "foldCount": len(folds),
         "evidence": {
             "sensitivity": soh_summary(clean, "hybrid_soh_pct"),

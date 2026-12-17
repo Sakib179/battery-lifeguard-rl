@@ -317,6 +317,61 @@ def battery_life(data):
     playback([point["cycle"] for point in points], lambda cycle: f"Current reading · cycle {cycle}", render, controls)
 
 
+def current_soh(data):
+    view_label("Current battery health", "Notebook 30 · Recorded XJTU estimates")
+    model_box, battery, period = st.columns([1.35, 1, 1])
+    model = model_box.selectbox("Estimate", list(data["models"]), format_func=data["models"].get,
+                                on_change=reset)
+    cell = battery.selectbox("Battery", list(data["traces"]), format_func=battery_name,
+                             on_change=reset, key="soh_cell")
+    window = period.selectbox("Benchmark window", list(data["metrics"]), on_change=reset)
+    score = data["metrics"][window][model]
+    notes = {
+        "online_soh_pct": "Charge and past discharges, updated under load only if a voltage alarm occurs.",
+        "charge_alarm_soh_pct": "Charge and rest, updated under load only if a voltage alarm occurs.",
+        "history_soh_pct": "Before load, using charge and earlier measured discharges.",
+        "charge30_soh_pct": "Before load, using charging data and post-charge rest.",
+        "partial_soh_pct": "Late estimate at 2.80 V or the first voltage alarm.",
+        "state_space_soh_pct": "Earlier charge-based model from Notebook 24.",
+    }
+    def points_for(cid):
+        trace = data["traces"][cid]
+        return trace[:10] if window == "First 10 cycles" else trace[-20:] if window == "Last 20 cycles" else trace
+
+    def worst():
+        pause()
+        st.session_state.soh_cell = score["worstCell"]
+        st.session_state.frame = next(i for i, row in enumerate(points_for(score["worstCell"]))
+                                      if row["cycle"] == score["worstCycle"])
+
+    points = points_for(cell)
+    details, controls, inspect = st.columns([2, 2, 1], vertical_alignment="bottom")
+    details.caption(notes[model])
+    inspect.button("Largest error", on_click=worst, width="stretch")
+
+    def render(frame):
+        point = points[frame]
+        actual, estimate, error = st.columns(3)
+        actual.metric("Recorded SOH", number(point["actual"], "%"), border=True)
+        estimate.metric("Estimated SOH", number(point[model], "%"), border=True)
+        error.metric(metric_label("Absolute error", "Lower is better"),
+                     number(abs(point[model]-point["actual"]), " pp", 4), border=True)
+        if point["alarm"] is not None:
+            st.warning(f"Voltage jump {point['alarm']:.1f} seconds into discharge. The online model changed "
+                       f"from {point['history_soh_pct']:.2f}% to a lower bound of {point['online_soh_pct']:.2f}% "
+                       "based on capacity already delivered.")
+        trace = [{"cycle": r["cycle"], "series": name, "value": r[key]}
+                 for r in points[:frame+1] for name, key in (("Recorded", "actual"), ("Health estimate", model))]
+        trend(trace, ["Recorded", "Health estimate"], "SOH (%)", "Cycle")
+        met = score["mae"] < .05 and score["max"] < 1
+        st.markdown(f'**{window}** · {score["cells"]} batteries · {score["rows"]:,} observations · '
+                    f'Battery-balanced MAE **{score["mae"]:.4f} pp** · Maximum **{score["max"]:.4f} pp**')
+        st.caption(("Both targets met" if met else "Targets not both met") +
+                   " · Average below 0.05 and maximum below 1 percentage point. All original labels included.")
+
+    playback([p["cycle"] for p in points], lambda cycle: f"Cycle {cycle}", render, controls)
+
+
 def remaining_life(data):
     view_label("Remaining useful life", "Notebook 29 · Recorded XJTU forecasts")
     study, setting, battery = st.columns([1, 1.35, 1.2])
@@ -410,6 +465,8 @@ def main():
         views = ["Charging", "Discharging", "Battery life"]
         if data.get("attention"):
             views.append("RUL · Notebook 29")
+        if data.get("current_soh"):
+            views.append("SOH · Notebook 30")
         view = st.radio("Demonstration", views, horizontal=True,
                         label_visibility="collapsed", key="view", on_change=reset)
     if view == "Charging":
@@ -418,6 +475,8 @@ def main():
         discharge(data["discharge"], discharge_navigation)
     elif view == "RUL · Notebook 29":
         remaining_life(data["attention"])
+    elif view == "SOH · Notebook 30":
+        current_soh(data["current_soh"])
     else:
         battery_life(data["health"])
 

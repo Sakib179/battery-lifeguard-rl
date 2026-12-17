@@ -1,5 +1,7 @@
 # XJTU notebooks
 
+Open [Notebook 30](30-xjtu-attention-soh.ipynb) for current SOH. The [report](../reports/lifeguard_xjtu_attention_soh_results/summary.md) and [replay](../simulation/deep-learning.html#soh) distinguish predictions before load from updates during discharge.
+
 Open [Notebook 29](29-xjtu-attention-rul.ipynb) for the latest early, rolling and multi-protocol RUL results. The saved tables and figure are visible without running any code. [Read the report](../reports/lifeguard_xjtu_attention_rul_results/summary.md) or open the [interactive replay](../simulation/deep-learning.html) locally.
 
 | Notebook | Purpose | Python implementation under `lifeguard_rul/` |
@@ -12,6 +14,18 @@ Open [Notebook 29](29-xjtu-attention-rul.ipynb) for the latest early, rolling an
 | 28 alternatives | Temporal alignment, voltage curves and calibration | `dynamics28.py`, `voltage28.py`, `calibration28.py` |
 | 29 | Compare attention, a direct Transformer and a hybrid for fixed rates | `attention29.py`, `early29.py`, `late29.py`, `benchmark29.py`, `report29.py` |
 | 29 multi-protocol | Forecast lifetime across five operating protocols | `multi29.py`, `r25_29.py`, `r3_29.py` |
+| 30 | Current SOH from charging, previous discharges and live sensor readings | `signals30.py`, `charge30.py`, `history30.py`, `partial30.py`, `benchmark30.py`, `report30.py` |
+
+## Reproduce Notebook 30
+
+The default `RUN_MODE = "results"` uses saved files in `reports/lifeguard_xjtu_attention_soh_results/`. The full run requires `Dataset/XJTU/` or `Dataset/XJTU.zip`, the original Notebook 24 file at `reports/lifeguard_xjtu_soh_v4_results/soh_predictions.csv` and the Python Work environment with NumPy, pandas, SciPy, PyTorch, threadpoolctl and Matplotlib. Run from the repository root or set `RUN_MODE = "full"` in a fresh kernel.
+
+```sh
+PYTHONPATH=notebooks_dl python -B -m lifeguard_rul.benchmark30
+python -B simulation/build_dashboard.py
+```
+
+The five folds keep batteries separate. Both neural models see the completed charge and pre-load rest. The history model also receives measured SOH from earlier cycles. The online system revises that estimate if a voltage jump interrupts normal discharge. This happened once in 6,937 records. The partial model waits for 2.80 V or the alarm. All comparisons retain the original discharge labels. Model design and guard thresholds were informed by these records. Test the frozen approach on new batteries before claiming generalization.
 
 ## Reproduce Notebook 29
 

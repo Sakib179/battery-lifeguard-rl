@@ -1,0 +1,29 @@
+{
+  "folds": 5,
+  "cells": 23,
+  "original_rows": 6937,
+  "raw_prefix_checks": 6937,
+  "history_cutoffs": 23,
+  "charge_seeds": [
+    30,
+    31,
+    32
+  ],
+  "history_seeds": [
+    20,
+    30,
+    42
+  ],
+  "history_epochs": 18,
+  "history_tokens": 6,
+  "sha256": {
+    "reports/lifeguard_xjtu_soh_v4_results/soh_predictions.csv": "d98e564e116ec02ed66aded7fdb9cef9a0326f1b5665471e02b6ee4c5be3e5f5",
+    "notebooks_dl/lifeguard_rul/benchmark30.py": "2aea6165646083a0d1c1f52fe92d67152a8035462baefebd9802f84e2af7e59d",
+    "notebooks_dl/lifeguard_rul/charge30.py": "bcba54a56b7a359fc63e21ac482bded59de42dc60b0c1951ca8288099096ddde",
+    "notebooks_dl/lifeguard_rul/history30.py": "28d95bbda8c4c93140fa54dbcd6ae453f802e61617d7bb6e553cf2041d6ecc20",
+    "notebooks_dl/lifeguard_rul/partial30.py": "16545271d9ad3b4a0e3793d77fcf1cdb1f95c874e34dfc22894a3226d1b23d8f",
+    "notebooks_dl/lifeguard_rul/report30.py": "4d9d2d5835ef0148639d2418ba536c52010d5e396856eba6da37d6bb8e442ec3",
+    "notebooks_dl/lifeguard_rul/signals30.py": "125ca06b8c73d43fbe31ded24acd99f21f76d9bedcbe367253c7fe8c876cdf94",
+    "notebooks_dl/lifeguard_rul/xjtu_charge_preprocessing.py": "82b28060f46ab562c674b851d999107f71e633c40d7c18247edd3ef7e84eddaf"
+  }
+}

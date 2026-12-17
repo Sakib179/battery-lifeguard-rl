@@ -8,7 +8,7 @@
   const later = "#9aacc2";
   const muted = "#a9bbcd";
   const ensemble = "Charge + differential ensemble";
-  const flagship = "hybrid_soh_pct";
+  const v4 = "hybrid_soh_pct";
   const attention = "Notebook 29 · Attention";
   const names = cell => cell.replace(/^XJTU_/, "").replace("_battery-", " battery-");
   const cycles = value => format(value) + " cycles";
@@ -827,6 +827,16 @@
     const show = chart("soh-chart");
     const selectedBattery = get("soh-battery"), selectedModel = get("soh-model");
     const windowChoice = get("soh-window"), slider = get("soh-slider");
+    const errorView = get("soh-error-view");
+    const pp3 = value => format(value, 3) + " pp";
+    const preferred = soh.models.online_soh_pct ? "online_soh_pct" : v4;
+    const timing = {
+      online_soh_pct: "Notebook 30 · Starts with charging data and prior discharges. A voltage jump under load triggers a later update using the capacity delivered so far.",
+      history_soh_pct: "Notebook 30 · Before discharge. Uses this charge and available past discharges. The estimate stays fixed during this discharge.",
+      charge30_soh_pct: "Notebook 30 · Uses charging data and the subsequent rest, before discharge.",
+      charge_alarm_soh_pct: "Notebook 30 · Starts with the completed charge and rest, without prior discharges. A voltage jump under load triggers a later update to the capacity already delivered.",
+      partial_soh_pct: "Notebook 30 · Late in discharge. Uses the discharge trace through 2.80 V or an earlier voltage alarm."
+    };
     const audited = Object.entries(soh.cells).flatMap(([cell, trace]) =>
       Object.entries(trace.flags).map(([cycle, flag]) => ({cell, cycle: Number(cycle), flag})));
     function windowIndices(trace) {
@@ -842,37 +852,62 @@
       return {trace, window, index: window[Number(slider.value)]};
     }
     function render() {
-      const {trace, index} = curve();
+      const {trace, window, index} = curve();
       const cycle = trace.cycles[index], prediction = trace.predictions[selectedModel.value];
       const metric = soh.metrics[selectedModel.value][windowChoice.value];
+      const alarm = trace.alarms?.[cycle];
+      set("soh-timing", timing[selectedModel.value] || "Notebook 24 · Estimated from the charging trace before the current discharge.");
       set("soh-position", `Cycle ${cycle}`);
       slider.setAttribute("aria-valuetext", `Cycle ${cycle}`);
       const fold = trace.fold.replace(/^fold_/, "");
       set("soh-rate", `${names(selectedBattery.value)} · Test fold ${fold}`);
       set("soh-measured", percentage(trace.measured[index]));
       set("soh-predicted", percentage(prediction[index]));
-      set("soh-error", pp(Math.abs(trace.measured[index] - prediction[index])));
+      set("soh-error", pp3(Math.abs(trace.measured[index] - prediction[index])));
       set("soh-cohort", `${metric.cells} batteries across ${soh.foldCount} test folds · ${metric.rows.toLocaleString("en")} scored cycles`);
-      set("soh-mae", pp(metric.mae));
-      set("soh-max", pp(metric.max));
+      set("soh-mae", format(metric.mae, 4) + " pp");
+      set("soh-max", pp3(metric.max));
+      const met = metric.mae < 0.05 && metric.max < 1;
+      get("soh-targets").classList.toggle("met", met);
+      set("soh-targets", (met ? "Both targets met" : "Targets not both met") +
+        " · MAE under 0.050 pp and maximum under 1.000 pp");
       const quality = trace.flags[cycle]
         ? "The discharge audit flagged the measurement at this cycle."
         : trace.chargeFlags.includes(cycle) ? "This charge was unusually different from the preceding charges."
         : trace.phaseConflicts.includes(cycle) ? "The constant-current and constant-voltage charge signals disagreed."
-        : "Recorded current-SOH estimate from charging data.";
+        : "The measured value comes from the recorded discharge capacity.";
       set("soh-quality", quality);
+      get("soh-alarm").hidden = !alarm;
+      if (alarm) {
+        set("soh-alarm", `A voltage jump occurred ${format(alarm.seconds)} s into discharge. ` +
+          `Notebook 30 online changed from ${percentage(trace.predictions.history_soh_pct[index])} before load ` +
+          `to ${percentage(trace.predictions.online_soh_pct[index])} at the alarm. ` +
+          `The delivered capacity at that point was at least ${percentage(alarm.delivered)} of nominal capacity. The recorded label is included in the scores.`);
+      }
+      const errors = errorView.checked;
+      const lines = errors
+        ? [[prediction.map((value, i) => Math.abs(value - trace.measured[i])), predicted]]
+        : [[trace.measured, measured], [prediction, predicted]];
+      set("soh-life-title", errors ? "Absolute SOH error" : "SOH across cycles");
+      get("soh-key-measured").hidden = errors;
+      set("soh-key-model", errors ? "Absolute error" : "Estimated");
+      set("soh-key-threshold", errors ? "1 pp target" : "80% EOL threshold");
+      get("soh-chart").setAttribute("aria-label", errors ? "Absolute SOH error in percentage points over the selected cycles" :
+        "Measured and estimated SOH over the selected cycles");
       const series = [];
-      [[trace.measured, measured], [prediction, predicted]].forEach(([values, color]) => {
-        const points = trace.cycles.map((x, i) => [x, values[i]]);
-        series.push({points: points.slice(index), color, alpha: 0.30, thin: true});
-        series.push({points: points.slice(0, index + 1), color});
+      const position = Number(slider.value);
+      lines.forEach(([values, color]) => {
+        const points = window.map(i => [trace.cycles[i], values[i]]);
+        series.push({points: points.slice(position), color, alpha: 0.30, thin: true});
+        series.push({points: points.slice(0, position + 1), color});
       });
-      show({series, xRange: [0, Math.ceil(trace.cycles.at(-1) / 10) * 10],
-        yRange: range(series, [80]), horizontal: [80],
-        markers: [{x: cycle, color: muted, dots: [{y: trace.measured[index], color: measured},
-          {y: prediction[index], color: predicted}]}]});
+      const limits = range(series, errors ? [0, 1] : [80]);
+      show({series, xRange: [trace.cycles[window[0]], trace.cycles[window.at(-1)]],
+        yRange: errors ? [0, limits[1]] : limits, horizontal: errors ? [1] : [80],
+        yLabel: errors ? "Error (pp)" : "SOH (%)", precision: errors ? 2 : 1,
+        markers: [{x: cycle, color: muted, dots: lines.map(([values, color]) => ({y: values[index], color}))}]});
       modelRows("soh-model-comparison", Object.entries(soh.models).map(([key, model]) =>
-        ({model, ...soh.metrics[key][windowChoice.value]})).sort((a, b) => a.mae - b.mae), soh.models[selectedModel.value], pp);
+        ({model, ...soh.metrics[key][windowChoice.value]})), soh.models[selectedModel.value], pp3);
     }
     function jump(targetCycle) {
       const trace = soh.cells[selectedBattery.value];
@@ -884,15 +919,17 @@
     }
 
     select("soh-battery", Object.keys(soh.cells), audited[0]?.cell, names);
-    select("soh-model", Object.keys(soh.models), flagship, key => soh.models[key]);
+    select("soh-model", Object.keys(soh.models), preferred, key => soh.models[key]);
     const stop = play("soh-play", "dl-soh-panel", first => {
       const current = Number(slider.value), end = Number(slider.max);
       slider.value = String(first && current === end ? 0 : Math.min(end, current + 3));
       render();
       return Number(slider.value) < end;
     }, 100);
-    [selectedBattery, selectedModel, windowChoice].forEach(control =>
+    [selectedBattery, windowChoice].forEach(control =>
       control.addEventListener("change", () => { stop(); jump(); }));
+    selectedModel.addEventListener("change", () => { stop(); render(); });
+    errorView.addEventListener("change", render);
     slider.addEventListener("input", () => { stop(); render(); });
     get("soh-inspect").addEventListener("click", () => {
       stop();
@@ -909,11 +946,10 @@
         ? ` Active discharge readings ranged from ${format(flag.minimum)} to ${format(flag.maximum)} V. The discharge cutoff was 2.50 V.`
         : Number.isFinite(flag.minimum) ? ` The recorded minimum was ${format(flag.minimum)} V against the 2.50 V cutoff.` : "";
       set("soh-flag", `${names(cell)} at cycle ${cycle} was flagged. Measured SOH changed${before} to ${percentage(trace.measured[index])}.${voltage}`);
-      const original = soh.metrics[flagship].full, sensitivity = soh.evidence.sensitivity;
-      set("soh-sensitivity", `The full V4 result includes the flagged label. Omitting flagged labels in a sensitivity check changes the maximum from ${pp(original.max)} to ${pp(sensitivity.max)} and the MAE from ${format(original.mae, 4)} to ${format(sensitivity.mae, 4)} pp.`);
+      const original = soh.metrics[v4].full, sensitivity = soh.evidence.sensitivity;
+      set("soh-sensitivity", `All full-curve scores retain the flagged label. Without that row, V4's maximum changes from ${pp3(original.max)} to ${pp3(sensitivity.max)}. The online alarm was observed only once, so performance on new faults is uncertain.`);
       get("soh-flag-case").addEventListener("click", () => {
         stop();
-        selectedModel.value = flagship;
         selectedBattery.value = cell;
         windowChoice.value = "full";
         jump(cycle);
@@ -924,7 +960,7 @@
     }
     if (soh.evidence.conflicts) {
       const conflict = soh.evidence.conflicts;
-      set("soh-conflicts", `V4 averaged ${pp(conflict.mae)} across the ${conflict.rows} cycles with conflicting charge phases, compared with ${pp(soh.metrics[flagship].full.mae)} across the full benchmark.`);
+      set("soh-conflicts", `V4 averaged ${pp3(conflict.mae)} across the ${conflict.rows} cycles with conflicting charge phases, compared with ${pp3(soh.metrics[v4].full.mae)} across the full benchmark.`);
     }
     jump(audited[0]?.cycle);
     get("dl-soh-panel").addEventListener("study-show", render);
@@ -946,6 +982,7 @@
     get("dl-study").hidden = false;
     tabs("dl-tabs");
     if (location.hash === "#early") get("dl-rul-tab").click();
+    if (location.hash === "#soh") get("dl-soh-tab").click();
     if (prog && location.hash === "#rolling") get("dl-rolling-tab").click();
     if (prog && location.hash === "#multi") get("dl-mp-tab").click();
   } catch (error) {
