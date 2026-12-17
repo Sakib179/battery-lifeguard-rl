@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 
 from simulation.build_dashboard import load_controller_replay, load_results
+from simulation.dl_data import RUL_ATTENTION, ROLLING_STAGES, attention_comparison, cell_sort_key, number, rows
 from simulation.study_data import load_discharge
 
 
@@ -32,6 +33,30 @@ def load_health(report):
     return {"threshold": report["eolThreshold"], "cases": cases}
 
 
+def load_attention():
+    """Retain matched checkpoints only, with the reference for each study."""
+    scores = attention_comparison()
+    if not scores:
+        return None
+    stages = dict(zip(("overall", "early", "mid", "knee", "final50", "final20"), ROLLING_STAGES.values(), strict=True))
+    records = []
+    for section in ("rolling", "early", "fixed", "multi"):
+        reference = "notebook28" if section == "rolling" else "Hybrid PI-Transformer"
+        for row in rows(RUL_ATTENTION / f"{section}.csv"):
+            if section == "rolling" and row["primary"] != "True":
+                continue
+            groups = []
+            if section == "rolling":
+                row["observed_rul_cycles"] = row["truth"]
+                groups = [label for label, include in stages.items() if include(row)]
+            records.append(dict(section=section, protocol=row.get("protocol"), batch=row["batch"],
+                                cell=row["cell_id"], cycle=int(row["cycle"]), stages=groups,
+                                actual=number(row["truth"]), previous=number(row[reference]),
+                                forecast=number(row["attention29"])))
+    records.sort(key=lambda r: (cell_sort_key(r["cell"]), r["cycle"]))
+    return {"scores": scores, "records": records}
+
+
 def collect_data():
     charging = load_controller_replay()
     discharge = load_discharge()
@@ -49,6 +74,7 @@ def collect_data():
                             and case["draw"] == 0],
         },
         "health": load_health(load_results()),
+        "attention": load_attention(),
     }
 
 

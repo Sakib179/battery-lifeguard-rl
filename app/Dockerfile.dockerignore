@@ -7,6 +7,7 @@ app/**
 !simulation/
 simulation/**
 !simulation/build_dashboard.py
+!simulation/dl_data.py
 !simulation/study_data.py
 !reports/
 reports/**
@@ -41,3 +42,8 @@ reports/**
 !reports/lifeguard_rolling_forecasts_results/soh_predictions.csv
 !reports/lifeguard_rolling_forecasts_results/soh_metrics.csv
 !reports/lifeguard_rolling_forecasts_results/rul_metrics.csv
+!reports/lifeguard_xjtu_attention_rul_results/metrics.csv
+!reports/lifeguard_xjtu_attention_rul_results/early.csv
+!reports/lifeguard_xjtu_attention_rul_results/fixed.csv
+!reports/lifeguard_xjtu_attention_rul_results/rolling.csv
+!reports/lifeguard_xjtu_attention_rul_results/multi.csv

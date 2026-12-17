@@ -55,8 +55,6 @@ docker compose up lifeguard
 
 Open [MLflow on port 5501](http://127.0.0.1:5501/) or the [static simulation dashboard](http://127.0.0.1:5501/simulation/). In a second terminal, print the URL for the chart shown below.
 
-The [deep learning replay](http://127.0.0.1:5501/simulation/deep-learning.html) compares the saved Notebook 24 SOH traces and Notebook 25 RUL checkpoints. Use the battery error bars to inspect individual RUL forecasts or **Inspect largest error** to jump to a SOH failure. It also opens directly as [a local HTML page](simulation/deep-learning.html). With the notebook CSVs present, run `python -B simulation/build_dashboard.py` to refresh the saved replays.
-
 ```sh
 docker compose exec lifeguard python -m tracking --store /var/lib/lifeguard/mlflow \
   charts discharge-soh --port 5501
@@ -66,12 +64,21 @@ docker compose exec lifeguard python -m tracking --store /var/lib/lifeguard/mlfl
 
 **Held-out forecast evaluation.** The three charts compare mean absolute error, maximum error, and the mean error of the worst 10% of windows. The x-axis represents forecast horizon in operating cycles. The tracker also stores model settings, evidence tags, source tables, plots, and available training histories. [Tracking implementation](tracking/) · [Tracking and migration details](README_LifeGuard_RL.md#local-mlflow-demo)
 
+## Explore the battery forecasts
+
+Open the [local replay](simulation/deep-learning.html) in a browser or use the Docker service above. **Early RUL** compares forecasts at cycles 50 and 100 on 22 batteries in five folds or a separate four-battery test. **Current SOH** shows measured and estimated health.
+
+In [Rolling RUL](http://127.0.0.1:5501/simulation/deep-learning.html#rolling), compare Notebook 29 with Notebook 28. Choose a battery and press **Play**. Select **Final 20 cycles** to inspect late forecasts, **Show absolute error** to see the 20-cycle target or **Inspect largest error** to jump to the worst miss. Each verified battery carries equal weight. The battery without a verified end of life is available for playback only.
+
+In [Multi-Protocol](http://127.0.0.1:5501/simulation/deep-learning.html#multi), filter by protocol or checkpoint. Relative error uses the observed total lifetime as its denominator. Three protocol and checkpoint combinations still exceed 3%. These are exploratory results because the same batteries informed model design. [Training and rebuild instructions](notebooks_dl/README.md#reproduce-notebook-29)
+
 ## Main results
 
 MAE means mean absolute error. SOH error is in percentage points (pp) and RUL error is in cycles.
 
 | Task | Selected approach | Verified result |
 | --- | --- | --- |
+| Exploratory RUL study | [Notebook 29](notebooks_dl/29-xjtu-attention-rul.ipynb) attention hybrid with ridge regression for fixed-rate 2C | With current charge available, early MAE was **5.31** and **4.55 cycles** at cycles 50 and 100. Rolling MAE fell from **6.85 to 4.27 cycles**. Five-protocol lifetime-relative error fell from **5.61% to 2.21%**. [Results](reports/lifeguard_xjtu_attention_rul_results/summary.md) |
 | Current SOH and rolling RUL | **Notebook 11** rolling forecasts | Current SOH MAE **0.045 pp (2C)** and **0.044 pp (3C)**. RUL MAE **7.36** and **12.64 cycles**, respectively. [Results](reports/lifeguard_rolling_forecasts_results/summary.md) |
 | Full SOH curve from cycle 100 | **Notebook 12** revised fixed forecast | Charge-based full-curve MAE **0.576 pp (2C)** and **1.141 pp (3C)**. [Results](reports/lifeguard_fixed_soh_forecast_results/summary.md) |
 | Charging time and energy forecast | **Notebook 22** fold-selected forecast corrections, mainly Kernel Ridge | At 15 cycles, charging-time MAE **7.767 → 3.882 min** and delivered-energy MAE **1.411 → 0.921 Wh**. [Results](reports/lifeguard_mit_bit_charging_sac_results/summary.md) |

@@ -17,7 +17,7 @@
     </nav>
     <header>
       <h1>Deep learning replay</h1>
-      <p>Compare saved XJTU state-of-health and physics-informed deep RUL predictions with battery measurements from Notebooks 24, 25, and 26 (47 batteries across 5 protocols).</p>
+      <p>Replay saved XJTU forecasts and compare them with measured battery health and remaining life.</p>
     </header>
 
     <noscript><p>Enable JavaScript to replay the saved predictions.</p></noscript>
@@ -25,17 +25,59 @@
 
     <div class="study-view" id="dl-study" hidden>
       <div id="dl-tabs" class="study-tabbar" role="tablist" aria-label="Deep learning benchmarks">
+        <button id="dl-results-tab" type="button" role="tab" aria-controls="dl-results-panel" aria-selected="false" hidden>Notebook 29 results</button>
         <button id="dl-rul-tab" type="button" role="tab" aria-controls="dl-rul-panel" aria-selected="true">Early RUL</button>
-        <button id="dl-rolling-tab" type="button" role="tab" aria-controls="dl-rolling-panel" aria-selected="false">Rolling RUL &amp; Survival</button>
-        <button id="dl-mp-tab" type="button" role="tab" aria-controls="dl-mp-panel" aria-selected="false">Multi-Protocol (47 Cells)</button>
+        <button id="dl-rolling-tab" type="button" role="tab" aria-controls="dl-rolling-panel" aria-selected="false">Rolling RUL</button>
+        <button id="dl-mp-tab" type="button" role="tab" aria-controls="dl-mp-panel" aria-selected="false">Multi-Protocol (46 Cells)</button>
         <button id="dl-soh-tab" type="button" role="tab" aria-controls="dl-soh-panel" aria-selected="false">Current SOH</button>
       </div>
+
+      <section id="dl-results-panel" role="tabpanel" aria-labelledby="dl-results-tab" class="study-stack" hidden>
+        <div class="dl-heading">
+          <h2>Remaining life · Before and after</h2>
+          <p class="dl-detail">Lower is better · Select a row to replay its largest error in cycles.</p>
+        </div>
+        <div class="study-panel dl-summary">
+          <div class="dl-heading">
+            <h2>Early RUL</h2>
+            <select id="summary-split" aria-label="Early RUL benchmark">
+              <option value="early">22 batteries · 5 folds</option>
+              <option value="fixed">4 batteries · fixed test</option>
+            </select>
+          </div>
+          <p class="dl-detail">Notebook 26 → 29 · Targets under 7 cycles on average and under 20 at worst</p>
+          <div id="summary-early"></div>
+        </div>
+        <div class="dl-summary-grid">
+          <div class="study-panel dl-summary">
+            <h2>Rolling RUL</h2>
+            <p class="dl-detail">Notebook 28 → 29 · Each battery counts equally</p>
+            <div id="summary-rolling"></div>
+            <p class="dl-detail">The final 50 and 20 groups use recorded remaining life to score forecasts after the fact.</p>
+          </div>
+          <div class="study-panel dl-summary">
+            <div class="dl-heading">
+              <h2>Multi-protocol</h2>
+              <select id="summary-age" aria-label="Multi-protocol checkpoint">
+                <option value="overall">All checkpoints</option>
+                <option value="50">Cycle 50</option>
+                <option value="100">Cycle 100</option>
+                <option value="150">Cycle 150</option>
+              </select>
+            </div>
+            <p class="dl-detail">Notebook 26 → 29 · Target under 3% of measured lifetime</p>
+            <div id="summary-multi"></div>
+            <p class="dl-detail" id="summary-note"></p>
+          </div>
+        </div>
+        <p class="dl-detail">Notebook 29 combines attention with protocol-specific models, including ridge regression for fixed-rate 2C. These batteries informed model development.</p>
+      </section>
 
       <section id="dl-rul-panel" role="tabpanel" aria-labelledby="dl-rul-tab">
         <div class="study-panel dl-settings dl-rul-settings">
           <label id="rul-split-wrap">Benchmark split<select id="rul-split">
-            <option value="loco22">22-cell 5-fold held-out (NB26)</option>
-            <option value="fixed4">4-cell fixed holdout (NB25 + NB26)</option>
+            <option value="loco22">22 batteries · 5 folds</option>
+            <option value="fixed4">4 batteries · fixed test</option>
           </select></label>
           <label>Battery<select id="rul-battery"></select></label>
           <label>Inputs available<select id="rul-protocol">
@@ -88,9 +130,9 @@
             <div class="dl-heading"><h2 id="rul-peer-title">Similar early SOH, different lifetimes</h2>
               <button id="rul-inspect-peer" type="button">Inspect 3C battery-9</button></div>
             <p class="dl-detail" id="rul-peer-note"></p>
-            <div class="dl-legend"><span class="dl-key dl-key-measured">3C battery-9 (test)</span><span class="dl-key dl-key-model">3C battery-13 (development)</span></div>
+            <div class="dl-legend"><span class="dl-key dl-key-measured">3C battery-9</span><span class="dl-key dl-key-model">3C battery-13</span></div>
             <canvas id="rul-peer-chart" class="dl-chart dl-small-chart" role="img" aria-label="Measured SOH of batteries 9 and 13 through the last complete cycle before the selected checkpoint"></canvas>
-            <p class="dl-detail">This comparison uses measured SOH. Notebook 26 separates 3C battery-9 from 3C battery-13 using solid-phase CV diffusion-tail kinetics, low-voltage discharge tail capacity, equilibrium OCV relaxation rebound, and CC intercalation signatures.</p>
+            <p class="dl-detail">The batteries have similar measured health early on, yet reach the 80% threshold at different cycles.</p>
           </section>
           <section class="study-panel" aria-labelledby="rul-compare-title">
             <h2 id="rul-compare-title">Models at this checkpoint</h2>
@@ -111,15 +153,9 @@
         <div class="study-panel dl-settings dl-rolling-settings">
           <label>Battery<select id="rol-battery"></select></label>
           <label>Forecast model<select id="rol-model"></select></label>
-          <label>Lifecycle stage<select id="rol-stage"></select></label>
-          <label>Rate cohort<select id="rol-cohort-filter">
-            <option value="All">All (2C + 3C)</option>
-            <option value="2C">2C fast charge</option>
-            <option value="3C">3C fast charge</option>
-          </select></label>
+          <label>Compare with<select id="rol-compare"></select></label>
           <div class="dl-controls">
             <button type="button" id="rol-play" class="study-primary">Play</button>
-            <button type="button" id="rol-inspect-censored">Inspect censored 2C-4</button>
           </div>
         </div>
 
@@ -132,41 +168,57 @@
         <div class="dl-columns">
           <section class="study-panel dl-chart-panel" aria-labelledby="rol-life-title">
             <div class="dl-heading">
-              <h2 id="rol-life-title">Rolling RUL trajectory across battery life</h2>
+              <h2 id="rol-life-title">Remaining life over time</h2>
+              <label class="dl-checkbox" id="rol-error-toggle"><input type="checkbox" id="rol-error-view"> Show absolute error</label>
               <p class="dl-detail" id="rol-badge"></p>
             </div>
             <div class="dl-legend">
+              <span class="dl-key dl-key-threshold" id="rol-key-limit" hidden>20-cycle target</span>
               <span class="dl-key dl-key-measured" id="rol-key-truth">Measured RUL</span>
-              <span class="dl-key dl-key-model">Selected model</span>
-              <span class="dl-key dl-key-actual" id="rol-key-nb11">Notebook 11 baseline</span>
-              <span class="dl-key dl-key-band">Hybrid 90% conformal CI</span>
+              <span class="dl-key dl-key-model" id="rol-key-model">Selected model</span>
+              <span class="dl-key dl-key-actual" id="rol-key-reference">Comparison</span>
+              <span class="dl-key dl-key-band" id="rol-key-band">90% prediction interval</span>
             </div>
-            <canvas id="rol-chart" class="dl-chart" role="img" aria-label="Rolling remaining useful life predictions with 90 percent conformal uncertainty band across battery cycling"></canvas>
+            <canvas id="rol-chart" class="dl-chart" role="img" aria-label="Measured and predicted remaining life at each issue cycle"></canvas>
             <label class="dl-slider">Issue checkpoint <output id="rol-position" for="rol-slider"></output>
               <input type="range" id="rol-slider" min="0" value="0">
             </label>
             <p class="dl-detail" id="rol-context"></p>
+            <p class="dl-detail" id="rol-battery-stats"></p>
           </section>
 
           <aside class="study-panel" aria-labelledby="rol-stage-title">
-            <h2 id="rol-stage-title">Lifecycle stage benchmark</h2>
+            <h2 id="rol-stage-title">Benchmark across batteries</h2>
+            <div class="rol-filters">
+          <label>Lifecycle stage<select id="rol-stage"></select></label>
+          <label>Rate cohort<select id="rol-cohort-filter">
+            <option value="All">All (2C + 3C)</option>
+            <option value="2C">2C fast charge</option>
+            <option value="3C">3C fast charge</option>
+          </select></label>
+            </div>
             <p class="dl-detail" id="rol-stage-cohort"></p>
             <dl class="dl-side-stats">
-              <div><dt>Stage MAE</dt><dd id="rol-stage-mae"></dd></div>
-              <div><dt>Hybrid 90% CI cov.</dt><dd id="rol-stage-cov"></dd></div>
+              <div><dt>Average error</dt><dd id="rol-stage-mae"></dd></div>
+              <div><dt>Largest error</dt><dd id="rol-stage-max"></dd></div>
             </dl>
             <div class="study-scroll">
-              <table>
-                <thead><tr><th scope="col">Model</th><th scope="col">Stage MAE</th></tr></thead>
+              <table class="dl-compact-table">
+                <thead><tr><th scope="col">Model</th><th scope="col">MAE</th><th scope="col">Max</th></tr></thead>
                 <tbody id="rol-model-comparison"></tbody>
               </table>
             </div>
             <p class="dl-detail" id="rol-stage-note"></p>
+            <button type="button" id="rol-worst">Inspect largest error</button>
           </aside>
         </div>
 
+        <p class="dl-detail">Exploratory benchmark · Forecasts are issued at available 10-cycle checkpoints. These batteries informed model development.</p>
         <section class="study-panel dl-soh-audit" aria-labelledby="rol-censored-title">
-          <h2 id="rol-censored-title">Right-censored survival audit (Fold 5 held-out)</h2>
+          <div class="dl-heading">
+            <h2 id="rol-censored-title">Battery without an observed end of life</h2>
+            <button type="button" id="rol-inspect-censored">Inspect 2C battery-4</button>
+          </div>
           <p class="dl-detail" id="rol-censored-summary"></p>
         </section>
       </section>
@@ -210,11 +262,12 @@
           </section>
 
           <aside class="study-panel" aria-labelledby="mp-aside-title">
-            <h2 id="mp-aside-title">5-protocol generalization</h2>
-            <p class="dl-detail">46 verified cells (136 checkpoints) + 1 right-censored 2C cell = 47 XJTU batteries spanning 130–793 cycles.</p>
+            <h2 id="mp-aside-title">Error by protocol</h2>
+            <p class="dl-detail" id="mp-cohort"></p>
+            <p class="dl-detail">Baseline shows protocol median MAE in cycles. MAPE uses measured lifetime as the denominator. The target is below 3%. Lower is better.</p>
             <div class="study-scroll">
               <table class="dl-compact-table">
-                <thead><tr><th scope="col">Protocol</th><th scope="col">Cells</th><th scope="col">MAE (cyc)</th><th scope="col">Max (cyc)</th><th scope="col">Med (cyc)</th><th scope="col">MAPE</th></tr></thead>
+                <thead><tr><th scope="col">Protocol</th><th scope="col">Cells</th><th scope="col">MAE (cyc)</th><th scope="col">Max (cyc)</th><th scope="col">Baseline</th><th scope="col">MAPE</th></tr></thead>
                 <tbody id="mp-protocol-table"></tbody>
               </table>
             </div>
@@ -282,7 +335,7 @@
         </section>
       </section>
     </div>
-    <footer class="dl-footer">XJTU recorded data · Notebook 24 estimates current SOH · Notebooks 25 &amp; 26 forecast early, rolling, right-censored, and 5-protocol remaining life.</footer>
+    <footer class="dl-footer">XJTU recorded data · Notebook 24 estimates current SOH · Notebooks 25–29 forecast remaining life · Exploratory results.</footer>
   </main>
   <!-- DL_RESULTS -->
 </body>

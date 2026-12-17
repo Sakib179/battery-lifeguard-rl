@@ -5,7 +5,7 @@ import json
 from collections import defaultdict
 from math import isclose, isfinite, sqrt
 from pathlib import Path
-from statistics import mean
+from statistics import mean, median
 
 REPORTS = Path(__file__).resolve().parents[1] / "reports"
 SOH_ARCHIVE = REPORTS / "lifeguard_xjtu_soh_v4_results"
@@ -13,6 +13,8 @@ SOH_CURRENT = REPORTS / "lifeguard_xjtu_soh_v4_only_results"
 RUL_EARLY = REPORTS / "lifeguard_xjtu_rul_early_results"
 RUL_DIAGNOSTIC = REPORTS / "lifeguard_xjtu_rul_diagnostic_results"
 RUL_PROGNOSTICS = REPORTS / "lifeguard_xjtu_rul_deep_prognostics_results"
+RUL_ATTENTION = REPORTS / "lifeguard_xjtu_attention_rul_results"
+ATTENTION = "Notebook 29 · Attention"
 EOL_AUDIT = REPORTS / "lifeguard_rul_charge_features_results" / "eol_audit.csv"
 
 PROGNOSTIC_MODELS = ("PIDegradationNet (DL)", "StateAwareGP", "Hybrid PI-Transformer")
@@ -50,6 +52,33 @@ def cell_sort_key(name):
     batch = parts[1]
     index = int(name.rsplit("-", 1)[1])
     return (BATCH_ORDER.get(batch, 99), batch, index)
+
+
+def attention_comparison():
+    """Pair scores on the same split, issue cutoff, checkpoint and protocol."""
+    if not RUL_ATTENTION.is_dir():
+        return []
+    metrics = rows(RUL_ATTENTION / "metrics.csv")
+    indexed = {(r["section"], r["protocol"], r["subset"], r["batch"], r["model"]): r
+               for r in metrics}
+    result = []
+    for (section, protocol, subset, batch, model), current in indexed.items():
+        if model != "attention29" or subset == "all_positive":
+            continue
+        if batch != "All" and section != "multi":
+            continue
+        reference = "notebook28" if section == "rolling" else "Hybrid PI-Transformer"
+        prior = indexed[section, protocol, subset, batch, reference]
+        if any(current[k] != prior[k] for k in ("cells", "rows")):
+            raise ValueError("Mismatched comparison cohorts")
+        field = "row_mae" if section == "multi" else "mae"
+        def stats(row):
+            return dict(mae=number(row[field]), maximum=number(row["maximum"]), mape=number(row["mape"]))
+        result.append(dict(section=section, protocol=protocol, subset=subset, batch=batch,
+                           cells=int(current["cells"]), count=int(current["rows"]),
+                           worst=current["worst_cell"], cycle=int(current["worst_cycle"]),
+                           previous=stats(prior), current=stats(current)))
+    return result
 
 
 def soh_summary(group, column):
@@ -133,6 +162,70 @@ def load_soh(directory):
     }
 
 
+def add_attention(section, records, models):
+    """Match the new forecast to the exact benchmark, including the input cutoff."""
+    if not RUL_ATTENTION.is_dir():
+        return models
+
+    def key(row):
+        cutoff = row["protocol"] if section in ("early", "fixed") else None
+        return row["cell_id"], int(number(row["cycle"])), cutoff
+
+    lookup = {}
+    for row in rows(RUL_ATTENTION / f"{section}.csv"):
+        # Nine additional positive labels and the zero-RUL endpoint are outside
+        # the original rolling benchmark. Keep the unscored survival traces.
+        if section == "rolling" and row["primary"] == "False" and row["truth"]:
+            continue
+        if key(row) in lookup:
+            raise ValueError(f"Duplicate Notebook 29 {section} record {key(row)}")
+        lookup[key(row)] = row
+    for row in records:
+        checkpoint = key(row)
+        new = lookup.pop(checkpoint, None)
+        truth = optional(row["observed_rul_cycles"])
+        if (not new or optional(new["truth"]) != truth
+                or new["batch"] != row.get("batch", row["cell_id"].split("_")[1])
+                or int(new["fold"]) != int(row.get("fold", 0))
+                or (section == "rolling" and new["primary"] != str(truth is not None))):
+            raise ValueError(f"Notebook 29 {section} benchmark mismatch at {checkpoint}")
+        row[ATTENTION] = number(new["attention29"])
+        if row[ATTENTION] < 0:
+            raise ValueError(f"Negative Notebook 29 forecast at {checkpoint}")
+    if lookup:
+        raise ValueError(f"Unmatched Notebook 29 {section} records")
+    return (ATTENTION, *models)
+
+
+def attention_metrics(section, records):
+    """Verify the replay's per-checkpoint scores against Notebook 29."""
+    if not RUL_ATTENTION.is_dir():
+        return []
+    groups = defaultdict(list)
+    for row in records:
+        cycle = row["cycle"] if section == "early" else "overall"
+        for cohort in (row["batch"], "All"):
+            groups[(row.get("protocol", "current_charge"), cycle, cohort)].append(row)
+    saved = {(r["protocol"], r["subset"], r["batch"]): r
+             for r in rows(RUL_ATTENTION / "metrics.csv")
+             if r["section"] == section and r["model"] == "attention29"}
+    result = []
+    for (protocol, cycle, cohort), group in groups.items():
+        errors = [abs(r["models"][ATTENTION] - r["observed"]) for r in group]
+        relative = [err / r["eol"] for err, r in zip(errors, group)]
+        ref = saved[protocol, str(cycle), cohort]
+        if (not isclose(mean(errors), number(ref["row_mae"]), abs_tol=1e-6)
+                or not isclose(max(errors), number(ref["maximum"]), abs_tol=1e-6)
+                or not isclose(mean(relative)*100, number(ref["mape"]), abs_tol=1e-6)):
+            raise ValueError(f"Notebook 29 scores disagree for {section} / {cycle} / {cohort}")
+        label = (dict(protocol=protocol, cycle=cycle, cohort=cohort) if section == "early"
+                 else dict(protocol=cohort, cells=len({r["cell"] for r in group}), checkpoints=len(group)))
+        result.append(dict(**label, model=ATTENTION, mae=mean(errors), max=max(errors),
+                           medianAe=median(errors), rmse=sqrt(mean(e*e for e in errors)),
+                           mape=100*mean(relative), within10=100*mean(e <= .1 for e in relative), cov90=None))
+    return result
+
+
 def load_rul(soh_cells):
     eol = {row["cell_id"]: int(row["observed_eol_cycle"]) for row in rows(EOL_AUDIT)
            if row["event_status"] == "observed"}
@@ -159,8 +252,13 @@ def load_rul(soh_cells):
             predictions[key] = result
     fixed_nb26 = RUL_PROGNOSTICS / "early_fixed_test_predictions.csv"
     if fixed_nb26.is_file():
-        for row in rows(fixed_nb26):
-            if row["model"] not in PROGNOSTIC_MODELS:
+        fixed = rows(fixed_nb26)
+        if RUL_ATTENTION.is_dir():
+            new_rows = [r.copy() for r in fixed if r["model"] == "Hybrid PI-Transformer"]
+            add_attention("fixed", new_rows, ())
+            fixed.extend(dict(r, model=ATTENTION, predicted_rul_cycles=r[ATTENTION]) for r in new_rows)
+        for row in fixed:
+            if row["model"] not in (*PROGNOSTIC_MODELS, ATTENTION):
                 continue
             cell = row["cell_id"]
             cycle = int(round(number(row["cycle"])))
@@ -210,6 +308,94 @@ def load_rul(soh_cells):
     }
 
 
+# Only the matched rolling experiment is comparable across Notebooks 26–29.
+ROLLING_MODELS = ("Hybrid PI-Transformer", "StateAwareGP", "PIDegradationNet (DL)", "Notebook 11")
+NEW_ROLLING = {"Notebook 28 · Hybrid": "hybrid", "Notebook 27 · Consensus": "consensus"}
+ROLLING_STAGES = {
+    "Overall (All >= 50)": lambda r: True,
+    "Early (Cycles 50-90)": lambda r: 50 <= int(r["cycle"]) <= 90,
+    "Mid-Life (Cycles 100-180)": lambda r: 100 <= int(r["cycle"]) <= 180,
+    "Knee / Late (SOH <= 88%)": lambda r: number(r["soh_curr"]) <= 88,
+    "Final Horizon (RUL <= 50)": lambda r: number(r["observed_rul_cycles"]) <= 50,
+    "Final 20 cycles": lambda r: number(r["observed_rul_cycles"]) <= 20,
+}
+
+
+def add_rolling_forecasts(observed, censored):
+    """Join by battery and checkpoint. Never treat a missing endpoint as zero."""
+    directory = REPORTS / "lifeguard_xjtu_formation_rul_results"
+    if not directory.exists():
+        return ROLLING_MODELS
+    lookup = {}
+    for r in rows(directory / "predictions.csv"):
+        key = (r["cell_id"], int(r["cycle"]))
+        if key in lookup:
+            raise ValueError(f"Duplicate Notebook 28 checkpoint {key}")
+        lookup[key] = r
+    for group, scored in ((observed, True), (censored, False)):
+        for r in group:
+            key = (r["cell_id"], int(r["cycle"]))
+            newer = lookup.pop(key, None)
+            if (not newer or newer["primary"] != str(scored) or newer["fold"] != r["fold"]
+                    or newer["batch"] != r["batch"]
+                    or optional(newer["truth"]) != optional(r["observed_rul_cycles"])
+                    or not isclose(number(newer["E0"]), number(r["StateAwareGP"]), abs_tol=1e-6)):
+                raise ValueError(f"Notebook 28 benchmark mismatch at {key}")
+            for name, field in NEW_ROLLING.items():
+                r[name] = number(newer[field])
+                if r[name] < 0:
+                    raise ValueError(f"Negative forecast for {name} at {key}")
+    if any(r["primary"] != "False" or not r["truth"] for r in lookup.values()):
+        raise ValueError("Unmatched scored or censored Notebook 28 forecasts")
+    return (*NEW_ROLLING, *ROLLING_MODELS)
+
+
+def rolling_scores(observed, models):
+    """Equal battery weight for MAE, individual checkpoints for the maximum."""
+    historical = {(r["Lifecycle Stage"], r["Cohort"]): r
+                  for r in rows(RUL_PROGNOSTICS / "rolling_loco_metrics.csv")}
+    result = []
+    for stage, include in ROLLING_STAGES.items():
+        for cohort in ("All", "2C", "3C"):
+            group = [r for r in observed if (cohort == "All" or r["batch"] == cohort) and include(r)]
+            by_cell = defaultdict(list)
+            for r in group:
+                by_cell[r["cell_id"]].append(r)
+            entry = dict(stage=stage, cohort=cohort, cells=len(by_cell), rows=len(group),
+                         models={}, worst={})
+            for model in models:
+                def error(r):
+                    return abs(number(r[model]) - number(r["observed_rul_cycles"]))
+                mae = mean(mean(map(error, trace)) for trace in by_cell.values())
+                peak = max(group, key=error)
+                entry["models"][model] = mae
+                entry["worst"][model] = dict(cell=peak["cell_id"], cycle=int(peak["cycle"]),
+                                               error=error(peak))
+            entry["cov90"] = 100 * mean(number(r["lower_90"]) <= number(r["observed_rul_cycles"])
+                                        <= number(r["upper_90"]) for r in group)
+            old = historical.get((stage, cohort))
+            if old and (len(group) != int(old["Rows"]) or len(by_cell) != int(old["Cells"]) or
+                        any(not isclose(entry["models"][m], number(old[m + " MAE"]), abs_tol=1e-6)
+                            for m in ROLLING_MODELS)):
+                raise ValueError(f"Rolling benchmark mismatch for {stage} / {cohort}")
+            result.append(entry)
+    if "Notebook 28 · Hybrid" in models:
+        metrics = rows(REPORTS / "lifeguard_xjtu_formation_rul_results" / "metrics.csv")
+        for name, field in NEW_ROLLING.items():
+            saved = next(r for r in metrics if r["model"] == field)
+            if (not isclose(result[0]["models"][name], number(saved["mae"]), abs_tol=1e-6)
+                    or not isclose(result[0]["worst"][name]["error"], number(saved["maximum"]), abs_tol=1e-6)):
+                raise ValueError(f"Rolling scores disagree with Notebook 28 for {name}")
+    if ATTENTION in models:
+        saved = next(r for r in rows(RUL_ATTENTION / "metrics.csv")
+                     if r["model"] == "attention29" and r["section"] == "rolling"
+                     and r["batch"] == "All" and r["subset"] == "overall")
+        if (not isclose(result[0]["models"][ATTENTION], number(saved["mae"]), abs_tol=1e-6)
+                or not isclose(result[0]["worst"][ATTENTION]["error"], number(saved["maximum"]), abs_tol=1e-6)):
+            raise ValueError("Rolling scores disagree with Notebook 29")
+    return result
+
+
 def load_rul_prognostics(soh_cells):
     required = (
         RUL_PROGNOSTICS / "run_config.json",
@@ -234,7 +420,8 @@ def load_rul_prognostics(soh_cells):
     }
 
     early_rows = rows(RUL_PROGNOSTICS / "loco_early_predictions.csv")
-    early_models = ("Hybrid PI-Transformer", "PIDegradationNet (DL)", "StateAwareGP", "Protocol Median")
+    reference_models = ("Hybrid PI-Transformer", "PIDegradationNet (DL)", "StateAwareGP", "Protocol Median")
+    early_models = add_attention("early", early_rows, reference_models)
     early_records = []
     early_cells = set()
     for row in early_rows:
@@ -250,7 +437,7 @@ def load_rul_prognostics(soh_cells):
             "protocol": row["protocol"],
             "eol": int(round(number(row["observed_eol_cycle"]))),
             "observed": round(number(row["observed_rul_cycles"]), 4),
-            "models": {m: round(number(row[m]), 4) for m in early_models},
+            "models": {m: number(row[m]) for m in early_models},
             "lower90": round(number(row["lower_90"]), 4),
             "upper90": round(number(row["upper_90"]), 4),
         })
@@ -277,7 +464,7 @@ def load_rul_prognostics(soh_cells):
         "cells": sorted(early_cells, key=cell_sort_key),
         "models": list(early_models),
         "records": early_records,
-        "metrics": early_metrics,
+        "metrics": early_metrics + attention_metrics("early", early_records),
     }
 
     rolling_rows = rows(RUL_PROGNOSTICS / "rolling_loco_predictions.csv")
@@ -289,7 +476,11 @@ def load_rul_prognostics(soh_cells):
     if len(rolling_by_cell) != 22:
         raise ValueError(f"Expected 22 verified cells in rolling predictions, got {len(rolling_by_cell)}.")
 
-    rolling_models = ("Hybrid PI-Transformer", "StateAwareGP", "PIDegradationNet (DL)", "Notebook 11")
+    cens_rows = rows(RUL_PROGNOSTICS / "censored_cell_audit.csv")
+    if len(cens_rows) != 35 or any(r["cell_id"] != "XJTU_2C_battery-4" or r["status"] != "right_censored" for r in cens_rows):
+        raise ValueError("Invalid censored_cell_audit.csv data for XJTU_2C_battery-4.")
+    rolling_models = add_rolling_forecasts(rolling_rows, cens_rows)
+    rolling_models = add_attention("rolling", rolling_rows + cens_rows, rolling_models)
     rolling_cells_map = {}
     for cell, trace in rolling_by_cell.items():
         ordered = sorted(trace, key=lambda r: int(round(number(r["cycle"]))))
@@ -308,9 +499,6 @@ def load_rul_prognostics(soh_cells):
             "upper90": [round(number(r["upper_90"]), 4) for r in ordered],
         }
 
-    cens_rows = rows(RUL_PROGNOSTICS / "censored_cell_audit.csv")
-    if len(cens_rows) != 35 or any(r["cell_id"] != "XJTU_2C_battery-4" or r["status"] != "right_censored" for r in cens_rows):
-        raise ValueError("Invalid censored_cell_audit.csv data for XJTU_2C_battery-4.")
     cens_ordered = sorted(cens_rows, key=lambda r: int(round(number(r["cycle"]))))
     last_obs_cens = int(round(number(cens_ordered[0]["last_obs"])))
     if last_obs_cens != 395:
@@ -328,43 +516,25 @@ def load_rul_prognostics(soh_cells):
         "minSurvivingRul": [round(395.0 - int(round(number(r["cycle"]))), 4) for r in cens_ordered],
         "models": {
             m: [round(number(r[m]), 4) for r in cens_ordered]
-            for m in ("Hybrid PI-Transformer", "StateAwareGP", "PIDegradationNet (DL)")
+            for m in rolling_models if m != "Notebook 11"
         },
         "lower90": [round(number(r["lower_90"]), 4) for r in cens_ordered],
         "upper90": [round(number(r["upper_90"]), 4) for r in cens_ordered],
     }
 
     ordered_rolling_cells = {cell: rolling_cells_map[cell] for cell in sorted(rolling_cells_map, key=cell_sort_key)}
-    rolling_metrics = []
-    stages_in_order = []
-    for row in rows(RUL_PROGNOSTICS / "rolling_loco_metrics.csv"):
-        stage = row["Lifecycle Stage"]
-        if stage not in stages_in_order:
-            stages_in_order.append(stage)
-        rolling_metrics.append({
-            "stage": stage,
-            "cohort": row["Cohort"],
-            "cells": int(row["Cells"]),
-            "rows": int(row["Rows"]),
-            "models": {
-                "Hybrid PI-Transformer": round(number(row["Hybrid PI-Transformer MAE"]), 4),
-                "StateAwareGP": round(number(row["StateAwareGP MAE"]), 4),
-                "PIDegradationNet (DL)": round(number(row["PIDegradationNet (DL) MAE"]), 4),
-                "Notebook 11": round(number(row["Notebook 11 MAE"]), 4),
-            },
-            "cov90": round(number(row["90% Cov (%)"]), 2),
-        })
     rolling = {
         "cells": ordered_rolling_cells,
         "censoredCell": "XJTU_2C_battery-4",
         "verifiedCount": 22,
         "matchedRows": 546,
         "models": list(rolling_models),
-        "stages": stages_in_order,
-        "metrics": rolling_metrics,
+        "stages": list(ROLLING_STAGES),
+        "metrics": rolling_scores(rolling_rows, rolling_models),
     }
 
     mp_rows = rows(RUL_PROGNOSTICS / "multiprotocol_cv_predictions.csv")
+    mp_models = add_attention("multi", mp_rows, reference_models)
     mp_cells = {r["cell_id"] for r in mp_rows}
     if len(mp_rows) != 136 or len(mp_cells) != 46:
         raise ValueError(f"Expected 136 multiprotocol rows across 46 cells, got {len(mp_rows)} / {len(mp_cells)}.")
@@ -377,7 +547,7 @@ def load_rul_prognostics(soh_cells):
             "cycle": int(round(number(row["cycle"]))),
             "eol": int(round(number(row["observed_eol_cycle"]))),
             "observed": round(number(row["observed_rul_cycles"]), 4),
-            "models": {m: round(number(row[m]), 4) for m in early_models},
+            "models": {m: number(row[m]) for m in mp_models},
             "lower90": round(number(row["lower_90"]), 4),
             "upper90": round(number(row["upper_90"]), 4),
         })
@@ -400,12 +570,12 @@ def load_rul_prognostics(soh_cells):
     ]
     multiprotocol = {
         "batches": ["All", "2C", "3C", "R2.5", "R3", "RW"],
-        "models": list(early_models),
+        "models": list(mp_models),
         "cellCount": len(mp_cells),
         "checkpointCount": len(mp_records),
         "eolRange": [min(eols), max(eols)],
         "records": mp_records,
-        "metrics": mp_metrics,
+        "metrics": mp_metrics + attention_metrics("multi", mp_records),
     }
 
     return {
@@ -428,4 +598,5 @@ def load_dl_replay():
     prognostics = load_rul_prognostics(soh["cells"])
     if prognostics is not None:
         payload["prognostics"] = prognostics
+        payload["comparison"] = attention_comparison()
     return payload

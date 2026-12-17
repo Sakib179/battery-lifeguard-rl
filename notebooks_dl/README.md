@@ -1,6 +1,6 @@
 # XJTU notebooks
 
-Open **28-xjtu-formation-rul.ipynb** for the latest rolling RUL comparison. Its default results mode uses the saved CSVs and figure. The full run fits the lifetime models, compares the alternatives and refits the three attention seeds on each fold. The experiment uses one CPU thread and starts no server.
+Open [Notebook 29](29-xjtu-attention-rul.ipynb) for the latest early, rolling and multi-protocol RUL results. The saved tables and figure are visible without running any code. [Read the report](../reports/lifeguard_xjtu_attention_rul_results/summary.md) or open the [interactive replay](../simulation/deep-learning.html) locally.
 
 | Notebook | Purpose | Python implementation under `lifeguard_rul/` |
 |---|---|---|
@@ -10,6 +10,27 @@ Open **28-xjtu-formation-rul.ipynb** for the latest rolling RUL comparison. Its 
 | 27 | Test temporal networks and state-aware GP models | `xjtu_temporal_*.py` |
 | 28 | Combine early charge behavior, the GP and an attention TCN | `formation28.py`, `benchmark28.py`, `report28.py` |
 | 28 alternatives | Temporal alignment, voltage curves and calibration | `dynamics28.py`, `voltage28.py`, `calibration28.py` |
+| 29 | Compare attention, a direct Transformer and a hybrid for fixed rates | `attention29.py`, `early29.py`, `late29.py`, `benchmark29.py`, `report29.py` |
+| 29 multi-protocol | Forecast lifetime across five operating protocols | `multi29.py`, `r25_29.py`, `r3_29.py` |
+
+## Reproduce Notebook 29
+
+The default `RUN_MODE = "results"` reads `reports/lifeguard_xjtu_attention_rul_results/`. To refit the new models, select `"full"` in a fresh kernel or run the following from the project root in Python Work. The benchmark uses one CPU thread and reuses earlier predictions.
+
+```sh
+PYTHONPATH=notebooks_dl python -m lifeguard_rul.benchmark29
+python -B simulation/build_dashboard.py
+```
+
+Keep the Notebook 28 prerequisites below, including the Notebook 27 exports `completed.csv`, `fixed_test.csv`, `predictions.csv` and `seed_predictions.csv`. The additional inputs are
+
+- `Dataset/Life labels/XJTU_labels.json`
+- `reports/lifeguard_xjtu_formation_rul_results/predictions.csv` from Notebook 28
+- `early_fixed_test_predictions.csv`, `loco_early_predictions.csv` and `multiprotocol_cv_predictions.csv` in `reports/lifeguard_xjtu_rul_deep_prognostics_results/` from Notebook 26
+
+The 22-battery study has five whole-battery folds. A separate four-battery split is also shown. At cycle 50 the model can use 49 completed cycles. The current-charge setting also permits the cycle 50 charge. The hybrid uses learned attention for a subset of 3C cells and ridge regression for 2C. The direct Transformer performed worse. The mixed study scores 136 checkpoints on 46 batteries using absolute error divided by observed total lifetime. R2.5 and RW keep their early lifetime estimate at later checkpoints.
+
+All scores are exploratory. Model choices reflect repeated evaluation of these cells. Validate the frozen method on independent batteries before making generalization claims.
 
 ## Reproduce Notebook 28
 

@@ -1,0 +1,7 @@
+section,protocol,subset,reference,unit,change,low,high,improved,cells
+early,completed_history,50,Hybrid PI-Transformer,cycles,-6.553781724608316,-10.64488712777807,-2.849487246577865,13,22
+early,completed_history,100,Hybrid PI-Transformer,cycles,-7.936350513450763,-11.359460883066552,-4.564198174095777,18,22
+early,current_charge,50,Hybrid PI-Transformer,cycles,-6.506993019205572,-10.687250019723617,-2.7872260109378764,13,22
+early,current_charge,100,Hybrid PI-Transformer,cycles,-8.021143403759375,-11.310695100974876,-4.749360461732111,18,22
+rolling,current_charge,overall,notebook28,cycles,-2.5858056873708164,-3.7552479569944546,-1.512352885401641,19,22
+multi,current_charge,overall,Hybrid PI-Transformer,pp,-3.406033113548707,-4.703730654873277,-2.201125093217517,32,46

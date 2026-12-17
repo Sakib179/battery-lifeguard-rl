@@ -9,6 +9,7 @@
   const muted = "#a9bbcd";
   const ensemble = "Charge + differential ensemble";
   const flagship = "hybrid_soh_pct";
+  const attention = "Notebook 29 · Attention";
   const names = cell => cell.replace(/^XJTU_/, "").replace("_battery-", " battery-");
   const cycles = value => format(value) + " cycles";
   const percentage = value => format(value) + "%";
@@ -244,6 +245,104 @@
     })).sort((a, b) => a.mae - b.mae);
   }
 
+  function resultsView(comparison, stages) {
+    const stageLabels = {overall: "All updates", early: "Cycles 50–90", mid: "Cycles 100–180",
+      knee: "SOH ≤ 88%", final50: "Final 50 cycles", final20: "Final 20 cycles"};
+    const split = get("summary-split"), age = get("summary-age");
+    get("dl-results-tab").hidden = false;
+
+    function choose(id, value) {
+      get(id).value = value;
+      get(id).dispatchEvent(new Event("change"));
+    }
+
+    function inspect(item) {
+      const {section, subset, cycle, worst} = item;
+      const tab = section === "multi" ? "mp" : section === "rolling" ? "rolling" : "rul";
+      get("dl-" + tab + "-tab").click();
+      if (tab === "rolling") {
+        choose("rol-model", attention);
+        choose("rol-compare", "Notebook 28 · Hybrid");
+        choose("rol-cohort-filter", "All");
+        choose("rol-stage", stages[Object.keys(stageLabels).indexOf(subset)]);
+        get("rol-error-view").checked = true;
+        get("rol-worst").click();
+      } else if (tab === "mp") {
+        choose("mp-batch", item.batch);
+        choose("mp-cycle", subset === "overall" ? "all" : subset);
+        choose("mp-model", attention);
+        choose("mp-record", worst + "@" + cycle);
+      } else {
+        choose("rul-split", section === "early" ? "loco22" : "fixed4");
+        choose("rul-protocol", item.protocol);
+        choose("rul-cycle", subset);
+        choose("rul-model", attention);
+        choose("rul-battery", worst);
+      }
+      get("dl-" + tab + "-tab").focus({preventScroll: true});
+      get("dl-tabs").scrollIntoView({block: "start"});
+    }
+
+    function span(text) {
+      const element = document.createElement("span");
+      element.textContent = text;
+      return element;
+    }
+
+    function render(id, group, title, label) {
+      const mixed = id === "multi", key = mixed ? "mape" : "mae";
+      const header = document.createElement("div");
+      header.className = "summary-labels";
+      header.append(...[title, mixed ? "MAPE" : "MAE (cycles)", "Max (cycles)", "Reduction"].map(span));
+      const buttons = group.map(item => {
+        const button = document.createElement("button");
+        button.type = "button";
+        const now = item.current[key], before = item.previous[key];
+        const value = mixed ? percentage : format;
+        const change = span(value(before) + " → ");
+        const score = document.createElement("strong");
+        score.textContent = value(now);
+        if (now >= (mixed ? 3 : 7)) score.className = "miss";
+        change.append(score);
+        const reduction = 100 * (1 - now / before);
+        const gain = span(format(reduction, 1) + "%");
+        const meter = span("");
+        meter.className = "dl-meter";
+        const bar = span("");
+        bar.style.width = Math.max(0, reduction) + "%";
+        meter.append(bar);
+        gain.append(meter);
+        const maximum = span(format(item.current.maximum));
+        if (!mixed && item.current.maximum >= 20) maximum.className = "miss";
+        button.title = "Inspect " + names(item.worst) + " at cycle " + item.cycle +
+          " · Previous max " + cycles(item.previous.maximum);
+        button.append(span(label(item)), change, maximum, gain);
+        button.addEventListener("click", () => inspect(item));
+        return button;
+      });
+      get("summary-" + id).replaceChildren(header, ...buttons);
+    }
+
+    function early() {
+      render("early", comparison.filter(r => r.section === split.value), "Input · Cycle",
+        r => (r.protocol === "current_charge" ? "History + charge" : "History only") + " · " + r.subset);
+    }
+    function multi() {
+      const group = comparison.filter(r => r.section === "multi" && r.subset === age.value);
+      render("multi", group, "Protocol", r => r.batch);
+      const total = group.find(r => r.batch === "All");
+      const misses = group.filter(r => r.batch !== "All" && r.current.mape >= 3).map(r => r.batch);
+      set("summary-note", total.cells + " batteries · " + total.count + " forecasts. " +
+        (misses.length ? "At or above 3% for " + misses.join(", ") + "." :
+          "All five averages are below 3% in this view. Check individual cycles for exceptions."));
+    }
+    split.addEventListener("change", early);
+    age.addEventListener("change", multi);
+    early();
+    multi();
+    render("rolling", comparison.filter(r => r.section === "rolling"), "Stage", r => stageLabels[r.subset]);
+  }
+
   function rulView(rul, early22, cells) {
     const show = chart("rul-chart");
     const showPeer = chart("rul-peer-chart");
@@ -278,14 +377,12 @@
 
     function updateModels() {
       if (split.value === "loco22" && early22) {
-        const keep = early22.models.includes(selectedModel.value) ? selectedModel.value : "Hybrid PI-Transformer";
+        const keep = early22.models.includes(selectedModel.value) ? selectedModel.value : early22.models[0];
         select("rul-model", early22.models, keep);
         return;
       }
       const models = [...new Set(rul.records.filter(row => row.protocol === protocol.value).map(row => row.model))];
-      const fallback = models.includes("Hybrid PI-Transformer")
-        ? "Hybrid PI-Transformer"
-        : (protocol.value === "completed_history" ? ensemble : "Notebook 11");
+      const fallback = [attention, "Hybrid PI-Transformer", ensemble, "Notebook 11"].find(m => models.includes(m));
       const preferred = models.includes(selectedModel.value) ? selectedModel.value : fallback;
       select("rul-model", models.sort((a, b) => a === fallback ? -1 : b === fallback ? 1 : a.localeCompare(b)), preferred);
     }
@@ -294,7 +391,7 @@
       const cycle = Number(anchor.value);
       const isLoco = split.value === "loco22" && Boolean(early22);
       set("rul-cohort", isLoco
-        ? `5-fold LOCO held-out benchmark of ${early22.cells.length} verified batteries (2C + 3C) at cycles 50 and 100.`
+        ? `${early22.cells.length} verified batteries across five folds. Each test battery was excluded from training.`
         : `Fixed test set of ${rul.cells.length} batteries at cycles 50 and 100.`);
       const group = activeRecords(protocol.value, cycle);
       const picked = group.filter(row => row.model === selectedModel.value);
@@ -372,8 +469,10 @@
       ];
       showPeer({series: peerLines, xRange: [1, until], yRange: range(peerLines), precision: 1});
       const branch = get("rul-branches");
-      branch.hidden = row.chargeEol === null;
-      if (!branch.hidden) {
+      branch.hidden = row.model !== attention && row.chargeEol === null;
+      if (row.model === attention) {
+        branch.textContent = "Notebook 29 uses ridge regression for 2C batteries and a hybrid attention model for 3C batteries.";
+      } else if (!branch.hidden) {
         const kept = cycle === 100 && rul.weights[cycle]?.[2] === 1
           ? " Development validation retained the cycle-50 EOL estimate at this checkpoint."
           : "";
@@ -383,11 +482,10 @@
       const covNote = get("rul-coverage-note");
       covNote.hidden = !isLoco;
       if (isLoco) {
-        const hybridM = early22.metrics.find(m => m.protocol === protocol.value && m.cycle === cycle && m.cohort === "All" && m.model === "Hybrid PI-Transformer");
-        const medM = early22.metrics.find(m => m.protocol === protocol.value && m.cycle === cycle && m.cohort === "All" && m.model === "Protocol Median");
-        if (hybridM && medM) {
-          covNote.textContent = `Hybrid PI-Transformer achieved ${format(hybridM.cov90, 1)}% empirical 90% CI coverage and ${format(hybridM.mape, 2)}% MAPE across 22 held-out cells (vs ${format(medM.mape, 2)}% MAPE for Protocol Median).`;
-        }
+        const score = early22.metrics.find(m => m.protocol === protocol.value && m.cycle === cycle &&
+          m.cohort === "All" && m.model === row.model);
+        const coverage = Number.isFinite(score.cov90) ? " · 90% interval coverage " + percentage(score.cov90) : "";
+        covNote.textContent = row.model + " · EOL MAPE " + percentage(score.mape) + coverage;
       }
     }
     syncBatteries();
@@ -430,153 +528,154 @@
 
   function rollingView(rolling) {
     const show = chart("rol-chart");
-    const batSel = get("rol-battery"), modelSel = get("rol-model");
-    const stageSel = get("rol-stage"), cohortSel = get("rol-cohort-filter");
-    const slider = get("rol-slider");
-    const labelCell = cell => cell === rolling.censoredCell ? `${names(cell)} (right-censored)` : names(cell);
-
-    select("rol-battery", Object.keys(rolling.cells), Object.keys(rolling.cells)[0], labelCell);
+    const battery = get("rol-battery"), model = get("rol-model"), compare = get("rol-compare");
+    const stage = get("rol-stage"), cohort = get("rol-cohort-filter"), slider = get("rol-slider");
+    const intervalModel = "Hybrid PI-Transformer";
+    const cens = rolling.cells[rolling.censoredCell];
+    const current = () => rolling.cells[battery.value];
+    const scores = () => rolling.metrics.find(m => m.stage === stage.value && m.cohort === cohort.value);
+    const labels = cell => cell === rolling.censoredCell ? names(cell) + " (censored)" : names(cell);
+    select("rol-battery", Object.keys(rolling.cells), Object.keys(rolling.cells)[0], labels);
     select("rol-stage", rolling.stages, rolling.stages[0]);
 
-    function syncModels() {
-      const trace = rolling.cells[batSel.value];
-      const available = Object.keys(trace.models);
-      const preferred = available.includes(modelSel.value) ? modelSel.value : "Hybrid PI-Transformer";
-      select("rol-model", available, preferred);
+    function syncModels(previous) {
+      const choices = Object.keys(current().models);
+      select("rol-model", choices, model.value);
+      const refs = choices.filter(name => name !== model.value);
+      select("rol-compare", refs, refs.includes(compare.value) ? compare.value : previous);
+      slider.max = String(current().cycles.length - 1);
     }
 
-    function syncSlider(jumpEnd = false) {
-      const trace = rolling.cells[batSel.value];
-      slider.max = String(trace.cycles.length - 1);
-      if (jumpEnd) slider.value = slider.max;
-      else if (Number(slider.value) > Number(slider.max)) slider.value = "0";
+    function benchmark() {
+      const group = scores(), name = model.value, peak = group.worst[name];
+      set("rol-stage-cohort", group.cells + " batteries · " + group.rows + " checkpoints · Lower is better");
+      set("rol-stage-mae", cycles(group.models[name]));
+      set("rol-stage-max", cycles(peak.error));
+      const ranked = Object.keys(group.models).sort((a, b) => group.models[a] - group.models[b]);
+      rows("rol-model-comparison", ranked.map(key => [key, format(group.models[key]), format(group.worst[key].error)]));
+      get("rol-model-comparison").rows[ranked.indexOf(name)].classList.add("dl-selected");
+      const note = name === intervalModel ? " Interval coverage " + percentage(group.cov90) + "." : "";
+      set("rol-stage-note", "Errors in cycles. Each battery counts equally in the average. " +
+        "The maximum is the largest single miss." + note +
+        (name === attention ? " Notebook 29 uses attention for 3C. For 2C, ridge regression estimates end of life using up to 149 completed cycles. Later forecasts count down from that estimate." : ""));
+      set("rol-worst", "Inspect largest error · " + names(peak.cell) + " · cycle " + peak.cycle);
+
+      // This battery has a known survival floor, but no target for error scoring.
+      const censName = cens.models[name] ? name : rolling.models[0];
+      const ends = cens.models[censName].map((p, i) => p + cens.cycles[i]);
+      set("rol-censored-summary", names(rolling.censoredCell) + " reached cycle " + cens.lastObs +
+        " at " + percentage(cens.lastSoh) + " SOH. Its actual end of life is unknown, so it is excluded from scores. " +
+        censName + " projected end of life between cycles " + format(Math.min(...ends), 1) +
+        " and " + format(Math.max(...ends), 1) + " across " + ends.length + " forecasts.");
     }
 
     function render() {
-      const trace = rolling.cells[batSel.value];
-      const idx = Math.min(Number(slider.value), trace.cycles.length - 1);
-      const cycle = trace.cycles[idx];
+      const trace = current(), idx = Number(slider.value), cycle = trace.cycles[idx];
       const isCens = trace.status === "right_censored";
-      const predSeries = trace.models[modelSel.value];
-      const pred = predSeries[idx];
-
-      set("rol-position", `Cycle ${cycle} (${idx + 1}/${trace.cycles.length})`);
-      slider.setAttribute("aria-valuetext", `Cycle ${cycle}`);
-      set("rol-badge", `${names(batSel.value)} · Fold ${trace.fold} (${trace.batch}) · ${isCens ? "Right-censored at 395" : `Observed EOL ${trace.eol}`}`);
+      const truth = isCens ? trace.minSurvivingRul : trace.observed;
+      const forecast = trace.models[model.value], reference = trace.models[compare.value];
+      const pred = forecast[idx], other = reference[idx];
+      const errorView = !isCens && get("rol-error-view").checked;
+      const hasBand = !errorView && model.value === intervalModel;
+      get("rol-error-toggle").hidden = isCens;
+      get("rol-key-limit").hidden = !errorView;
+      get("rol-key-truth").hidden = errorView;
+      set("rol-life-title", errorView ? "Absolute error · lower is better" : "Remaining life over time");
+      get("rol-chart").setAttribute("aria-label", errorView
+        ? "Absolute errors of the two models at each checkpoint, with a 20-cycle target"
+        : "Measured and predicted remaining life at each issue cycle");
+      set("rol-position", "Cycle " + cycle + " (" + (idx + 1) + "/" + trace.cycles.length + ")");
+      slider.setAttribute("aria-valuetext", "Cycle " + cycle);
+      set("rol-badge", names(battery.value) + " · Fold " + trace.fold +
+        (isCens ? " · Censored at " + trace.lastObs : " · Observed EOL " + trace.eol));
+      set("rol-key-model", model.value);
+      set("rol-key-reference", compare.value);
+      get("rol-key-band").hidden = !hasBand;
       set("rol-predicted", cycles(pred));
-      set("rol-ci", `Hybrid 90% CI: ${format(trace.lower90[idx], 1)}–${format(trace.upper90[idx], 1)} cycles`);
-
-      if (isCens) {
-        set("rol-measured-label", "Verified survival floor");
-        set("rol-measured", `${format(trace.minSurvivingRul[idx], 0)}+ cycles`);
-        set("rol-soh-now", `SOH ${percentage(trace.soh[idx])} · Last measured cycle ${trace.lastObs} (${percentage(trace.lastSoh)}) with no crossing.`);
-        set("rol-error-label", "Margin past last obs (395)");
-        const predEol = cycle + pred;
-        set("rol-error", `${predEol >= trace.lastObs ? "+" : ""}${format(predEol - trace.lastObs, 1)} cycles`);
-        set("rol-direction", `Predicted EOL at cycle ${format(predEol, 1)} (status: right_censored).`);
-        set("rol-key-truth", "Minimum survival (395 − cycle)");
-        get("rol-key-nb11").hidden = true;
-      } else {
-        set("rol-measured-label", "Measured remaining life");
-        set("rol-measured", cycles(trace.observed[idx]));
-        set("rol-soh-now", `SOH ${percentage(trace.soh[idx])} · ${format(trace.lifeFrac[idx], 1)}% of ${trace.eol}-cycle life elapsed.`);
-        set("rol-error-label", "Forecast error");
-        const diff = pred - trace.observed[idx];
-        set("rol-error", cycles(Math.abs(diff)));
-        set("rol-direction", `Predicted EOL ${format(cycle + pred, 1)} vs observed ${trace.eol} (${Math.abs(diff) < 0.05 ? "exact" : diff < 0 ? "early" : "late"}).`);
-        set("rol-key-truth", "Measured RUL");
-        get("rol-key-nb11").hidden = modelSel.value === "Notebook 11";
+      set("rol-ci", hasBand ? "90% prediction interval " + format(trace.lower90[idx], 1) + "–" +
+        format(trace.upper90[idx], 1) + " cycles" : "Projected end of life at cycle " + format(cycle + pred, 1));
+      set("rol-measured", isCens ? format(truth[idx], 0) + "+ cycles" : cycles(truth[idx]));
+      set("rol-measured-label", isCens ? "Minimum remaining life" : "Measured remaining life");
+      set("rol-key-truth", isCens ? "Minimum survival" : "Measured RUL");
+      set("rol-soh-now", "SOH " + percentage(trace.soh[idx]) + (isCens ? " · No observed failure" :
+        " · " + format(trace.lifeFrac[idx], 1) + "% of life elapsed"));
+      const diff = pred - truth[idx];
+      set("rol-error-label", isCens ? "Margin above survival floor" : "Absolute error · lower is better");
+      set("rol-error", cycles(isCens ? diff : Math.abs(diff)));
+      set("rol-direction", isCens ? "Actual error unknown" : Math.abs(diff) < .005 ? "Matches measured life" :
+        (diff < 0 ? "Underestimates" : "Overestimates") + " remaining life");
+      let context = compare.value + " predicted " + cycles(other) + ".";
+      if (!isCens) {
+        const gain = Math.abs(other - truth[idx]) - Math.abs(diff);
+        context += Math.abs(gain) < .005 ? " Both forecasts have the same error." :
+          " The selected model's error is " + cycles(Math.abs(gain)) + (gain > 0 ? " lower." : " higher.");
+        const errors = forecast.map((p, i) => Math.abs(p - truth[i]));
+        set("rol-battery-stats", "This battery · " + errors.length + " checkpoints · Average error " +
+          cycles(errors.reduce((a,b) => a + b, 0) / errors.length) + " · Largest error " + cycles(Math.max(...errors)));
       }
+      get("rol-battery-stats").hidden = isCens;
+      set("rol-context", context);
 
-      const truthArr = isCens ? trace.minSurvivingRul : trace.observed;
-      const bandAll = trace.cycles.map((c, i) => [c, trace.lower90[i], trace.upper90[i]]);
-      const bands = [
-        {points: bandAll.slice(idx), color: predicted, alpha: 0.07},
-        {points: bandAll.slice(0, idx + 1), color: predicted, alpha: 0.18},
-      ];
-      const predPts = trace.cycles.map((c, i) => [c, predSeries[i]]);
-      const truthPts = trace.cycles.map((c, i) => [c, truthArr[i]]);
-      const series = [
-        {points: predPts.slice(idx), color: predicted, alpha: 0.30, thin: true},
-        {points: truthPts.slice(idx), color: measured, dash: isCens ? [5, 4] : [], alpha: 0.35, thin: true},
-        {points: predPts.slice(0, idx + 1), color: predicted},
-        {points: truthPts.slice(0, idx + 1), color: measured, dash: isCens ? [5, 4] : []},
-      ];
-      const dots = [{y: truthArr[idx], color: measured}, {y: pred, color: predicted}];
-      if (!isCens && modelSel.value !== "Notebook 11" && trace.models["Notebook 11"]) {
-        const nbPts = trace.cycles.map((c, i) => [c, trace.models["Notebook 11"][i]]);
-        series.splice(2, 0, {points: nbPts.slice(0, idx + 1), color: recorded, dash: [4, 3], thin: true});
-        dots.push({y: trace.models["Notebook 11"][idx], color: recorded});
+      const series = [], dots = [], bands = [];
+      function line(values, color, dash = []) {
+        const points = trace.cycles.map((c, i) => [c, values[i]]);
+        series.push({points: points.slice(idx), color, dash, alpha: .3, thin: true},
+                    {points: points.slice(0, idx + 1), color, dash});
+        dots.push({y: values[idx], color});
       }
-      const nbVals = (!isCens && modelSel.value !== "Notebook 11" && trace.models["Notebook 11"]) ? trace.models["Notebook 11"] : [];
-      const xMin = trace.cycles[0], xMax = Math.max(xMin + 10, trace.cycles.at(-1));
-      const yMax = Math.max(10, ...bandAll.map(b => b[2]), ...truthArr, ...predPts.map(p => p[1]), ...nbVals);
-      show({
-        series, bands,
-        xRange: [xMin, xMax], yRange: [0, Math.ceil(yMax * 1.05)],
-        markers: [{x: cycle, color: muted, dots}],
-        xLabel: "Issue cycle", yLabel: "Remaining life (cycles)",
-      });
-      set("rol-context", isCens
-        ? `At cycle ${cycle}, Fold 5 had not trained on 2C battery-4; the Hybrid conformal band brackets remaining life without claiming an observed failure.`
-        : `Cycle ${cycle} of ${trace.eol} · Hybrid 90% CI width is ${format(trace.upper90[idx] - trace.lower90[idx], 1)} cycles.`);
-
-      const stageRow = rolling.metrics.find(m => m.stage === stageSel.value && m.cohort === cohortSel.value) || rolling.metrics[0];
-      set("rol-stage-cohort", `${stageRow.cells} verified batteries · ${stageRow.rows} rolling checkpoints (${stageRow.stage})`);
-      const stageModelKey = stageRow.models[modelSel.value] !== undefined ? modelSel.value : "Hybrid PI-Transformer";
-      set("rol-stage-mae", cycles(stageRow.models[stageModelKey]));
-      set("rol-stage-cov", percentage(stageRow.cov90));
-      const sortedModels = Object.entries(stageRow.models).sort((a, b) => a[1] - b[1]);
-      rows("rol-model-comparison", sortedModels.map(([name, maeVal]) => [name, cycles(maeVal)]));
-      Array.from(get("rol-model-comparison").rows).forEach((r, i) => {
-        r.classList.toggle("dl-selected", sortedModels[i][0] === stageModelKey);
-      });
-      const hyb = stageRow.models["Hybrid PI-Transformer"], nb = stageRow.models["Notebook 11"];
-      const verifiedCells = Object.values(rolling.cells).filter(c => c.status === "observed");
-      const stageMax = mName => Math.max(...verifiedCells.flatMap(c =>
-        c.cycles.map((cyc, i) => {
-          const okCohort = cohortSel.value === "All" || c.batch === cohortSel.value;
-          const okStage = stageRow.stage.startsWith("Overall") ? true
-            : stageRow.stage.startsWith("Early") ? (cyc >= 50 && cyc <= 90)
-            : stageRow.stage.startsWith("Mid-Life") ? (cyc >= 100 && cyc <= 180)
-            : stageRow.stage.startsWith("Knee") ? (c.soh[i] <= 88.0)
-            : (c.observed[i] <= 50.0);
-          return okCohort && okStage ? Math.abs(c.models[mName][i] - c.observed[i]) : 0;
-        })
-      ));
-      set("rol-stage-note", `In ${stageRow.stage} (${stageRow.cohort}), Hybrid PI-Transformer averages ${cycles(hyb)} (max ${cycles(stageMax("Hybrid PI-Transformer"))}) vs Notebook 11 at ${cycles(nb)} (max ${cycles(stageMax("Notebook 11"))}) with ${format(stageRow.cov90, 1)}% CI coverage.`);
+      const plotted = values => errorView ? values.map((v, i) => Math.abs(v - truth[i])) : values;
+      const refLine = plotted(reference), modelLine = plotted(forecast);
+      line(refLine, recorded, [4, 3]);
+      if (!errorView) line(truth, measured, isCens ? [5, 4] : []);
+      line(modelLine, predicted);
+      if (hasBand) {
+        const points = trace.cycles.map((c, i) => [c, trace.lower90[i], trace.upper90[i]]);
+        bands.push({points: points.slice(idx), alpha: .07}, {points: points.slice(0, idx + 1), alpha: .18});
+      }
+      const max = errorView ? Math.max(20, ...refLine, ...modelLine)
+        : Math.max(10, ...truth, ...forecast, ...reference, ...(hasBand ? trace.upper90 : []));
+      show({series, bands, xRange: [trace.cycles[0], trace.cycles.at(-1)], yRange: [0, Math.ceil(max * 1.05)],
+            markers: [{x: cycle, color: muted, dots}], horizontal: errorView ? [20] : [],
+            xLabel: "Issue cycle", yLabel: errorView ? "Absolute error (cycles)" : "Remaining life (cycles)"});
     }
 
-    const cens = rolling.cells[rolling.censoredCell];
-    const censPredEols = cens.models["Hybrid PI-Transformer"].map((r, i) => cens.cycles[i] + r);
-    const minPredEol = Math.min(...censPredEols), maxPredEol = Math.max(...censPredEols);
-    const lastIdx = cens.cycles.length - 1;
-    set("rol-censored-summary", `${names(rolling.censoredCell)} ran through cycle ${cens.lastObs} ending at ${percentage(cens.lastSoh)} SOH without crossing 80%. ` +
-      `Across 35 held-out Fold-5 rolling checkpoints (cycles 50–390), Hybrid PI-Transformer predicted EOL between ${format(minPredEol, 1)} and ${format(maxPredEol, 1)} cycles, ` +
-      `finishing at cycle 390 with predicted EOL ${format(cens.cycles[lastIdx] + cens.models["Hybrid PI-Transformer"][lastIdx], 1)} (90% CI ${format(cens.cycles[lastIdx] + cens.lower90[lastIdx], 1)}–${format(cens.cycles[lastIdx] + cens.upper90[lastIdx], 1)}).`);
-
-    syncModels();
-    syncSlider(false);
     const stop = play("rol-play", "dl-rolling-panel", first => {
-      const current = Number(slider.value), end = Number(slider.max);
-      slider.value = String(first && current === end ? 0 : Math.min(end, current + 1));
+      const idx = Number(slider.value), end = Number(slider.max);
+      slider.value = String(first && idx === end ? 0 : Math.min(end, idx + 1));
       render();
       return Number(slider.value) < end;
-    }, 180);
-
-    batSel.addEventListener("change", () => { stop(); syncModels(); syncSlider(false); render(); });
-    modelSel.addEventListener("change", () => { stop(); render(); });
-    [stageSel, cohortSel].forEach(c => c.addEventListener("change", render));
-    slider.addEventListener("input", () => { stop(); render(); });
-    get("rol-inspect-censored").addEventListener("click", () => {
+    }, 450);
+    function jump(cell, cycle) {
       stop();
-      batSel.value = rolling.censoredCell;
+      battery.value = cell;
       syncModels();
-      syncSlider(true);
+      slider.value = String(Math.max(0, current().cycles.indexOf(cycle)));
+      benchmark();
       render();
+    }
+    let previous = rolling.models[0];
+    battery.addEventListener("change", () => jump(battery.value, 50));
+    model.addEventListener("change", () => {
+      stop();
+      syncModels(previous);
+      previous = model.value;
+      benchmark();
+      render();
+    });
+    compare.addEventListener("change", () => { stop(); render(); });
+    get("rol-error-view").addEventListener("change", render);
+    [stage, cohort].forEach(c => c.addEventListener("change", benchmark));
+    slider.addEventListener("input", () => { stop(); render(); });
+    get("rol-worst").addEventListener("click", () => {
+      const peak = scores().worst[model.value];
+      jump(peak.cell, peak.cycle);
       get("rol-life-title").scrollIntoView({block: "nearest"});
     });
-    render();
+    get("rol-inspect-censored").addEventListener("click", () => {
+      jump(rolling.censoredCell, cens.cycles.at(-1));
+      get("rol-life-title").scrollIntoView({block: "nearest"});
+    });
+    jump(battery.value, 50);
     get("dl-rolling-panel").addEventListener("study-show", render);
   }
 
@@ -588,7 +687,7 @@
     let activeFiltered = [];
 
     select("mp-batch", mp.batches, "All", b => b === "All" ? "All 5 protocols (46 cells)" : b);
-    select("mp-model", mp.models, "Hybrid PI-Transformer");
+    select("mp-model", mp.models, mp.models[0]);
 
     function getFiltered() {
       return mp.records.filter(r =>
@@ -623,7 +722,8 @@
 
       set("mp-mae", cycles(avgMae));
       const delta = medMae - avgMae;
-      set("mp-vs-median", `Protocol Median baseline: ${cycles(medMae)} (${delta >= 0 ? "saves " : "adds "}${format(Math.abs(delta), 1)} cycles).`);
+      set("mp-vs-median", "Protocol Median · " + cycles(medMae) + " · Selected error is " +
+        cycles(Math.abs(delta)) + (delta >= 0 ? " lower." : " higher."));
       set("mp-mape", percentage(avgMape));
       set("mp-coverage", modelName === "Hybrid PI-Transformer"
         ? `Within 10% EOL: ${format(within10, 1)}% · 90% CI cov: ${format(cov90, 1)}% (${activeFiltered.length} pts).`
@@ -661,13 +761,23 @@
         xLabel: "Measured EOL (cycle)", yLabel: "Predicted EOL (cycle)",
       });
       set("mp-context", `${names(picked.cell)} (Fold ${picked.fold}, batch ${picked.batch}, cycle ${picked.cycle}): predicted RUL ${format(picked.models[modelName], 1)} vs observed ${format(picked.observed, 1)} cycles` +
-        (showCi ? ` (90% CI ${format(picked.lower90, 1)}–${format(picked.upper90, 1)}).` : ".") + " Click any point to inspect.");
+        (showCi ? ` (90% CI ${format(picked.lower90, 1)}–${format(picked.upper90, 1)}).` : ".") +
+        (modelName === attention && ["RW", "R2.5"].includes(picked.batch)
+          ? " Notebook 29 keeps the early end-of-life estimate fixed for this protocol." : "") +
+        " Click any point to inspect.");
 
       const protOrder = ["2C", "3C", "R2.5", "R3", "RW", "All"];
+      const checkpoints = mp.records.filter(r => cycleSel.value === "all" || r.cycle === Number(cycleSel.value));
+      set("mp-cohort", new Set(checkpoints.map(r => r.cell)).size + " verified batteries · " +
+        checkpoints.length + " forecasts · " + (cycleSel.value === "all" ? "All checkpoints" : "Cycle " + cycleSel.value));
       rows("mp-protocol-table", protOrder.map(p => {
-        const mRow = mp.metrics.find(m => m.protocol === p && m.model === modelName);
-        const baseRow = mp.metrics.find(m => m.protocol === p && m.model === "Protocol Median");
-        return [p === "All" ? "All" : p, String(mRow.cells), format(mRow.mae), format(mRow.max, 1), format(baseRow.mae), percentage(mRow.mape)];
+        const group = checkpoints.filter(r => p === "All" || r.batch === p);
+        const errors = group.map(r => Math.abs(r.models[modelName] - r.observed));
+        const avg = values => values.reduce((sum, x) => sum + x, 0) / values.length;
+        const mape = avg(errors.map((x,i) => x / group[i].eol)) * 100;
+        const medianBaseline = avg(group.map(r => Math.abs(r.models["Protocol Median"] - r.observed)));
+        return [p, String(new Set(group.map(r => r.cell)).size), format(avg(errors)),
+          format(Math.max(...errors), 1), format(medianBaseline), percentage(mape)];
       }));
       Array.from(get("mp-protocol-table").rows).forEach((r, i) => {
         r.classList.toggle("dl-selected", protOrder[i] === batchSel.value);
@@ -825,6 +935,7 @@
     const prog = payload.prognostics;
     rulView(payload.rul, prog?.early22, payload.soh.cells);
     if (prog) {
+      if (payload.comparison?.length) resultsView(payload.comparison, prog.rolling.stages);
       rollingView(prog.rolling);
       multiprotocolView(prog.multiprotocol);
     } else {
@@ -834,6 +945,9 @@
     sohView(payload.soh);
     get("dl-study").hidden = false;
     tabs("dl-tabs");
+    if (location.hash === "#early") get("dl-rul-tab").click();
+    if (prog && location.hash === "#rolling") get("dl-rolling-tab").click();
+    if (prog && location.hash === "#multi") get("dl-mp-tab").click();
   } catch (error) {
     get("dl-status").hidden = false;
     set("dl-status", "The saved benchmark could not be loaded. Rebuild the simulation data and reopen this page.");
