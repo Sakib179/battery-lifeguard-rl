@@ -1,4 +1,6 @@
-# XJTU notebooks
+# Battery health and lifetime notebooks
+
+[Notebook 31](31-independent-transfer.ipynb) tests transfer from XJTU to SDU and Tongji. See the [external validation report](../reports/lifeguard_external_transfer_results/summary.md) for both zero-shot and few-shot errors.
 
 Open [Notebook 30](30-xjtu-attention-soh.ipynb) for current SOH. The [report](../reports/lifeguard_xjtu_attention_soh_results/summary.md) and [replay](../simulation/deep-learning.html#soh) distinguish predictions before load from updates during discharge.
 
@@ -15,6 +17,18 @@ Open [Notebook 29](29-xjtu-attention-rul.ipynb) for the latest early, rolling an
 | 29 | Compare attention, a direct Transformer and a hybrid for fixed rates | `attention29.py`, `early29.py`, `late29.py`, `benchmark29.py`, `report29.py` |
 | 29 multi-protocol | Forecast lifetime across five operating protocols | `multi29.py`, `r25_29.py`, `r3_29.py` |
 | 30 | Current SOH from charging, previous discharges and live sensor readings | `signals30.py`, `charge30.py`, `history30.py`, `partial30.py`, `benchmark30.py`, `report30.py` |
+| 31 | External validation with three calibration batteries per cohort | `data31.py`, `transfer31.py`, `benchmark31.py`, `report31.py` |
+
+## Reproduce Notebook 31
+
+The notebook displays the saved results by default. Set `RERUN = True` to refit or run this command from the project root in the existing Python environment.
+
+```sh
+PYTHONPATH=notebooks_dl OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 python -m lifeguard_rul.benchmark31
+```
+
+Use the original XJTU data, `Dataset/SDU.zip`, `Dataset/Tongji.zip`, the matching JSON files in `Dataset/Life labels`, and the source tables `reports/lifeguard_xjtu_soh_v4_results/soh_predictions.csv` and `reports/lifeguard_rul_charge_features_results/eol_audit.csv`. The benchmark reads local pickle files from the trusted dataset archives.
+
 
 ## Reproduce Notebook 30
 

@@ -1,0 +1,58 @@
+{
+  "source_soh": [
+    "XJTU_2C_battery-1",
+    "XJTU_2C_battery-2",
+    "XJTU_2C_battery-3",
+    "XJTU_2C_battery-4",
+    "XJTU_2C_battery-5",
+    "XJTU_2C_battery-6",
+    "XJTU_2C_battery-7",
+    "XJTU_2C_battery-8",
+    "XJTU_3C_battery-1",
+    "XJTU_3C_battery-10",
+    "XJTU_3C_battery-11",
+    "XJTU_3C_battery-12",
+    "XJTU_3C_battery-13",
+    "XJTU_3C_battery-14",
+    "XJTU_3C_battery-15",
+    "XJTU_3C_battery-2",
+    "XJTU_3C_battery-3",
+    "XJTU_3C_battery-4",
+    "XJTU_3C_battery-5",
+    "XJTU_3C_battery-6",
+    "XJTU_3C_battery-7",
+    "XJTU_3C_battery-8",
+    "XJTU_3C_battery-9"
+  ],
+  "source_rul": [
+    "XJTU_2C_battery-1",
+    "XJTU_2C_battery-2",
+    "XJTU_2C_battery-3",
+    "XJTU_2C_battery-5",
+    "XJTU_2C_battery-6",
+    "XJTU_2C_battery-7",
+    "XJTU_2C_battery-8"
+  ],
+  "split_seed": 31,
+  "shots": 3,
+  "history_seeds": [
+    20,
+    30,
+    42
+  ],
+  "charge_seeds": [
+    30,
+    31,
+    32
+  ],
+  "adaptation_epochs": 6,
+  "ridge_cycles": 20.0,
+  "torch": "2.14.0",
+  "numpy": "2.5.3",
+  "pandas": "2.3.3",
+  "checks": {
+    "masked_soh_cells": 39,
+    "masked_rul_queries": 228,
+    "cutoff": 100
+  }
+}
