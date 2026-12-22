@@ -17,7 +17,7 @@
     </nav>
     <header>
       <h1>Deep learning replay</h1>
-      <p>Replay saved XJTU forecasts and compare them with measured battery health and remaining life.</p>
+      <p>Replay saved forecasts from XJTU and five external cohorts and compare them with measured battery health and remaining life.</p>
     </header>
 
     <noscript><p>Enable JavaScript to replay the saved predictions.</p></noscript>
@@ -25,54 +25,48 @@
 
     <div class="study-view" id="dl-study" hidden>
       <div id="dl-tabs" class="study-tabbar" role="tablist" aria-label="Deep learning benchmarks">
-        <button id="dl-results-tab" type="button" role="tab" aria-controls="dl-results-panel" aria-selected="false" hidden>Notebook 29 results</button>
+        <button id="dl-final-tab" type="button" role="tab" aria-controls="dl-final-panel" aria-selected="true" hidden>Notebook 36 · RUL</button>
         <button id="dl-rul-tab" type="button" role="tab" aria-controls="dl-rul-panel" aria-selected="true">Early RUL</button>
         <button id="dl-rolling-tab" type="button" role="tab" aria-controls="dl-rolling-panel" aria-selected="false">Rolling RUL</button>
         <button id="dl-mp-tab" type="button" role="tab" aria-controls="dl-mp-panel" aria-selected="false">Multi-Protocol (46 Cells)</button>
         <button id="dl-soh-tab" type="button" role="tab" aria-controls="dl-soh-panel" aria-selected="false">Current SOH</button>
       </div>
 
-      <section id="dl-results-panel" role="tabpanel" aria-labelledby="dl-results-tab" class="study-stack" hidden>
-        <div class="dl-heading">
-          <h2>Remaining life · Before and after</h2>
-          <p class="dl-detail">Lower is better · Select a row to replay its largest error in cycles.</p>
+      <section id="dl-final-panel" role="tabpanel" aria-labelledby="dl-final-tab" hidden>
+        <div class="study-panel dl-settings dl-rolling-settings">
+          <label>Dataset<select id="final-cohort"></select></label>
+          <label>Battery<select id="final-cell"></select></label>
+          <label>Chart<select id="final-mode"><option>Remaining life</option><option>Absolute error</option></select></label>
+          <div class="dl-controls"><button type="button" id="final-play" class="study-primary">Play</button></div>
         </div>
-        <div class="study-panel dl-summary">
-          <div class="dl-heading">
-            <h2>Early RUL</h2>
-            <select id="summary-split" aria-label="Early RUL benchmark">
-              <option value="early">22 batteries · 5 folds</option>
-              <option value="fixed">4 batteries · fixed test</option>
-            </select>
+        <dl class="dl-metrics">
+          <div class="study-panel"><dt>Measured RUL</dt><dd id="final-truth"></dd></div>
+          <div class="study-panel"><dt>Forecast RUL</dt><dd id="final-pred"></dd></div>
+          <div class="study-panel"><dt>Absolute error · lower is better</dt><dd id="final-error"></dd></div>
+        </dl>
+        <section class="study-panel dl-chart-panel">
+          <div class="dl-heading"><h2 id="final-title"></h2><button id="final-worst" type="button">Show cohort’s largest error</button></div>
+          <div class="dl-legend">
+            <span class="dl-key dl-key-measured" id="final-key">Measured RUL</span>
+            <span class="dl-key dl-key-model">Latest forecast</span>
+            <span class="dl-key dl-key-actual" id="final-old"></span>
           </div>
-          <p class="dl-detail">Notebook 26 → 29 · Targets under 7 cycles on average and under 20 at worst</p>
-          <div id="summary-early"></div>
-        </div>
-        <div class="dl-summary-grid">
-          <div class="study-panel dl-summary">
-            <h2>Rolling RUL</h2>
-            <p class="dl-detail">Notebook 28 → 29 · Each battery counts equally</p>
-            <div id="summary-rolling"></div>
-            <p class="dl-detail">The final 50 and 20 groups use recorded remaining life to score forecasts after the fact.</p>
-          </div>
-          <div class="study-panel dl-summary">
-            <div class="dl-heading">
-              <h2>Multi-protocol</h2>
-              <select id="summary-age" aria-label="Multi-protocol checkpoint">
-                <option value="overall">All checkpoints</option>
-                <option value="50">Cycle 50</option>
-                <option value="100">Cycle 100</option>
-                <option value="150">Cycle 150</option>
-              </select>
-            </div>
-            <p class="dl-detail">Notebook 26 → 29 · Target under 3% of measured lifetime</p>
-            <div id="summary-multi"></div>
-            <p class="dl-detail" id="summary-note"></p>
-          </div>
-        </div>
-        <p class="dl-detail">Notebook 29 combines attention with protocol-specific models, including ridge regression for fixed-rate 2C. These batteries informed model development.</p>
+          <canvas id="final-chart" class="dl-chart" role="img" aria-label="Rolling battery life comparison"></canvas>
+          <label class="dl-slider">Forecast checkpoint <output id="final-position" for="final-slider"></output>
+            <input type="range" id="final-slider" min="0" value="0"></label>
+          <p class="dl-detail" id="final-note"></p>
+        </section>
+        <section class="study-panel">
+          <h2>Rolling RUL · 69 batteries · 1,884 forecasts</h2>
+          <p class="dl-detail">Errors in cycles · Lower is better. Each battery counts equally in MAE. Pooled MAE weights each forecast equally.</p>
+          <div class="study-scroll"><table class="dl-compact-table">
+            <thead><tr><th>Cohort</th><th>Cells</th><th>Forecasts</th><th>Previous MAE</th><th>Latest MAE</th><th>Pooled MAE</th><th>Maximum</th><th>Targets</th></tr></thead>
+            <tbody id="final-table"></tbody>
+          </table></div>
+          <p class="dl-detail">XJTU targets are MAE below 4 and maximum below 15. External targets are below 7 and 25 respectively. All external combines five cohorts.</p>
+          <p class="dl-detail">Development split · These batteries informed model selection. Performance with new batteries or different calibration groups may vary.</p>
+        </section>
       </section>
-
       <section id="dl-rul-panel" role="tabpanel" aria-labelledby="dl-rul-tab">
         <div class="study-panel dl-settings dl-rul-settings">
           <label id="rul-split-wrap">Benchmark split<select id="rul-split">
@@ -344,7 +338,7 @@
         </section>
       </section>
     </div>
-    <footer class="dl-footer">XJTU recorded data · Current SOH and remaining life · Exploratory results</footer>
+    <footer class="dl-footer">Recorded battery data · Current SOH and remaining life · Exploratory results</footer>
   </main>
   <!-- DL_RESULTS -->
 </body>

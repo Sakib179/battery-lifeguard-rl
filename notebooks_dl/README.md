@@ -1,5 +1,13 @@
 # Battery health and lifetime notebooks
 
+[Notebook 36](36-voltage-thermal-rul.ipynb) checks 1,884 development forecasts. [Results and sensitivity](../reports/lifeguard_sdu_posterior_results/README.md#notebook-36-development-benchmark). Run after Notebook 35.
+
+[Notebook 35](35-rolling-rul-benchmark.ipynb) combines XJTU and external RUL. [Development report](../reports/lifeguard_sdu_posterior_results/README.md). Rebuild from the project root with `PYTHONPATH=notebooks_dl python -m lifeguard_rul.benchmark35`.
+
+[Notebook 33](33-attention-rul.ipynb) compares XJTU rolling RUL and external three-shot attention. [Results and sensitivity](../reports/lifeguard_attention_transfer_results/summary.md). Rebuild with `PYTHONPATH=notebooks_dl python -m lifeguard_rul.benchmark33` from the project root using the original local archives and saved baseline reports.
+
+[Notebook 32](32-voltage-aware-rul.ipynb) compares rolling RUL on SDU, two Tongji chemistries and HNEI. [View results and limitations](../reports/lifeguard_rul_transfer_results/summary.md).
+
 [Notebook 31](31-independent-transfer.ipynb) tests transfer from XJTU to SDU and Tongji. See the [external validation report](../reports/lifeguard_external_transfer_results/summary.md) for both zero-shot and few-shot errors.
 
 Open [Notebook 30](30-xjtu-attention-soh.ipynb) for current SOH. The [report](../reports/lifeguard_xjtu_attention_soh_results/summary.md) and [replay](../simulation/deep-learning.html#soh) distinguish predictions before load from updates during discharge.
@@ -18,6 +26,19 @@ Open [Notebook 29](29-xjtu-attention-rul.ipynb) for the latest early, rolling an
 | 29 multi-protocol | Forecast lifetime across five operating protocols | `multi29.py`, `r25_29.py`, `r3_29.py` |
 | 30 | Current SOH from charging, previous discharges and live sensor readings | `signals30.py`, `charge30.py`, `history30.py`, `partial30.py`, `benchmark30.py`, `report30.py` |
 | 31 | External validation with three calibration batteries per cohort | `data31.py`, `transfer31.py`, `benchmark31.py`, `report31.py` |
+| 32 | Voltage-aware RUL with zero or three calibration batteries | `alignment32.py`, `trend32.py`, `peers32.py`, `benchmark32.py`, `report32.py` |
+
+## Reproduce Notebook 32
+
+Open the executed notebook to view the saved tables. To rebuild the results set `RERUN = True` in a fresh kernel or run the following command from the project root.
+
+```sh
+PYTHONPATH=notebooks_dl OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 python -B -m lifeguard_rul.benchmark32
+```
+
+The run reads the trusted project archives `Dataset/{SDU,Tongji,HNEI}.zip`, the XJTU source table `reports/lifeguard_rul_charge_features_results/eol_audit.csv` and the saved Notebook 31 files `manifest.csv`, `metrics.csv` and `rul_predictions.csv`. It uses NumPy, pandas, Matplotlib and the local battery preprocessing modules. The notebook runs on one CPU thread. No GPU or background service is needed.
+
+For ensemble inference use `alignment32.Ensemble(histories).forecast(support, [(cell_id, cycle)])`. For the original three-shot estimate use `alignment32.Model(histories).predict(support, [(cell_id, cycle)])`. Provide a mapping of cell IDs to feature frames with the columns in `benchmark32.FIELDS`. The issue must be at least cycle 50. Supply earlier measured discharges for each query and an empty mapping for zero-shot. For three-shot inference supply three disjoint references through their first measured 80% crossing, with their IDs mapped to crossing cycles. The model uses these external low-rate protocols. Notebook 29 retains the original XJTU branch.
 
 ## Reproduce Notebook 31
 

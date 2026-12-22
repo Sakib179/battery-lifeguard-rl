@@ -1,0 +1,20 @@
+{
+  "xjtu_replayed": 546,
+  "external_replayed": 1784,
+  "scored_external": 1338,
+  "censored_rows": 439,
+  "crossing_rows": 7,
+  "rotation_seed": 33,
+  "limits": {
+    "XJTU": [
+      4.0,
+      15.0
+    ],
+    "external": [
+      7.0,
+      25.0
+    ]
+  },
+  "torch": "2.14.0",
+  "numpy": "2.5.3"
+}

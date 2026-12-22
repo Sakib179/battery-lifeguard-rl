@@ -1,0 +1,14 @@
+{
+  "seed": 31,
+  "shots": 3,
+  "anchor": 401.0,
+  "prefix_checks": {
+    "SDU": 995,
+    "Tongji": 331,
+    "Tongji1": 155,
+    "HNEI": 222,
+    "Tongji025": 81
+  },
+  "numpy": "2.5.3",
+  "pandas": "2.3.3"
+}

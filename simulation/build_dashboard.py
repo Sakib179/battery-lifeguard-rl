@@ -516,10 +516,10 @@ def main():
         write_replay("deep_learning.template.html", "deep-learning.html",
                      "<!-- DL_RESULTS -->", "dl-data", deep_learning)
         dl_link = '<a href="deep-learning.html">Deep learning replay</a>'
-        if deep_learning.get("comparison"):
-            dl_link = '<a href="deep-learning.html#results">Notebook 29 · RUL results</a> ' + dl_link
         if "online_soh_pct" in deep_learning["soh"]["models"]:
             dl_link = '<a href="deep-learning.html#soh">Notebook 30 · Current SOH</a> ' + dl_link
+        if deep_learning.get("final36"):
+            dl_link = '<a href="deep-learning.html#final">Notebook 36 · RUL</a> ' + dl_link
         print(f"Wrote simulation/deep-learning.html with {len(deep_learning['soh']['cells'])} battery histories")
     elif (HERE / "deep-learning.html").is_file():
         dl_link = '<a href="deep-learning.html">Deep learning replay</a>'

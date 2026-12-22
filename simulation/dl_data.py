@@ -202,6 +202,10 @@ def load_soh(directory):
     }
 
 
+LATEST = "Notebook 36 · XJTU memory"
+FINAL_REPORT = REPORTS / "lifeguard_sdu_posterior_results"
+
+
 def add_attention(section, records, models):
     """Match the new forecast to the exact benchmark, including the input cutoff."""
     if not RUL_ATTENTION.is_dir():
@@ -234,6 +238,21 @@ def add_attention(section, records, models):
             raise ValueError(f"Negative Notebook 29 forecast at {checkpoint}")
     if lookup:
         raise ValueError(f"Unmatched Notebook 29 {section} records")
+    path = FINAL_REPORT / ("final36_forecasts.csv" if section == "rolling" else "replay36.csv")
+    if path.exists():
+        selected = {key(r): r for r in rows(path)
+                    if r.get("section", "rolling") == section and r.get("dataset", "XJTU") == "XJTU"}
+        for r in records:
+            if optional(r["observed_rul_cycles"]) is None:
+                continue
+            item = selected.pop(key(r))
+            if (number(item["truth"]) != number(r["observed_rul_cycles"])
+                    or number(item["fold"]) != number(r.get("fold", 0))):
+                raise ValueError(f"Notebook 36 split mismatch at {key(r)}")
+            r[LATEST] = number(item["forecast"])
+        if selected:
+            raise ValueError(f"Unused Notebook 36 forecasts in {section}")
+        return (LATEST, ATTENTION, *models)
     return (ATTENTION, *models)
 
 
@@ -263,6 +282,12 @@ def attention_metrics(section, records):
         result.append(dict(**label, model=ATTENTION, mae=mean(errors), max=max(errors),
                            medianAe=median(errors), rmse=sqrt(mean(e*e for e in errors)),
                            mape=100*mean(relative), within10=100*mean(e <= .1 for e in relative), cov90=None))
+        if LATEST in group[0]["models"]:
+            errors = [abs(r["models"][LATEST] - r["observed"]) for r in group]
+            relative = [err / r["eol"] for err, r in zip(errors, group)]
+            result.append(dict(**label, model=LATEST, mae=mean(errors), max=max(errors),
+                               medianAe=median(errors), rmse=sqrt(mean(e*e for e in errors)),
+                               mape=100*mean(relative), within10=100*mean(e <= .1 for e in relative), cov90=None))
     return result
 
 
@@ -295,10 +320,10 @@ def load_rul(soh_cells):
         fixed = rows(fixed_nb26)
         if RUL_ATTENTION.is_dir():
             new_rows = [r.copy() for r in fixed if r["model"] == "Hybrid PI-Transformer"]
-            add_attention("fixed", new_rows, ())
-            fixed.extend(dict(r, model=ATTENTION, predicted_rul_cycles=r[ATTENTION]) for r in new_rows)
+            for model in add_attention("fixed", new_rows, ()):
+                fixed.extend(dict(r, model=model, predicted_rul_cycles=r[model]) for r in new_rows)
         for row in fixed:
-            if row["model"] not in (*PROGNOSTIC_MODELS, ATTENTION):
+            if row["model"] not in (*PROGNOSTIC_MODELS, ATTENTION, LATEST):
                 continue
             cell = row["cell_id"]
             cycle = int(round(number(row["cycle"])))
@@ -556,7 +581,7 @@ def load_rul_prognostics(soh_cells):
         "minSurvivingRul": [round(395.0 - int(round(number(r["cycle"]))), 4) for r in cens_ordered],
         "models": {
             m: [round(number(r[m]), 4) for r in cens_ordered]
-            for m in rolling_models if m != "Notebook 11"
+            for m in rolling_models if m not in ("Notebook 11", LATEST)
         },
         "lower90": [round(number(r["lower_90"]), 4) for r in cens_ordered],
         "upper90": [round(number(r["upper_90"]), 4) for r in cens_ordered],
@@ -639,4 +664,30 @@ def load_dl_replay():
     if prognostics is not None:
         payload["prognostics"] = prognostics
         payload["comparison"] = attention_comparison()
+    payload["final36"] = load_final36()
     return payload
+
+
+def load_final36():
+    folder = REPORTS / "lifeguard_sdu_posterior_results"
+    source = folder / "final36_forecasts.csv"
+    if not source.exists():
+        return None
+    with (folder / "combined_forecasts.csv").open() as f:
+        baseline = {(r["dataset"], r["cell_id"], int(r["cycle"])):
+                    (float(r["truth"]), float(r["previous"])) for r in csv.DictReader(f)}
+    cohorts = {}
+    with source.open() as f:
+        for r in csv.DictReader(f):
+            ds, cell, t = r["dataset"], r["cell_id"], int(r["cycle"])
+            actual, old = baseline.pop((ds, cell, t))
+            if actual != float(r["truth"]):
+                raise ValueError("Notebook 36 reference mismatch")
+            trace = cohorts.setdefault(ds, {}).setdefault(cell, [])
+            trace.append([t, actual, float(r["forecast"]), old])
+    if baseline or sum(map(len, cohorts.values())) != 69:
+        raise ValueError("Incomplete Notebook 36 replay")
+    for cells in cohorts.values():
+        for trace in cells.values():
+            trace.sort()
+    return cohorts

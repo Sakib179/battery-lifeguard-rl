@@ -9,6 +9,7 @@
   const muted = "#a9bbcd";
   const ensemble = "Charge + differential ensemble";
   const v4 = "hybrid_soh_pct";
+  const latest = "Notebook 36 · XJTU memory";
   const attention = "Notebook 29 · Attention";
   const names = cell => cell.replace(/^XJTU_/, "").replace("_battery-", " battery-");
   const cycles = value => format(value) + " cycles";
@@ -245,104 +246,6 @@
     })).sort((a, b) => a.mae - b.mae);
   }
 
-  function resultsView(comparison, stages) {
-    const stageLabels = {overall: "All updates", early: "Cycles 50–90", mid: "Cycles 100–180",
-      knee: "SOH ≤ 88%", final50: "Final 50 cycles", final20: "Final 20 cycles"};
-    const split = get("summary-split"), age = get("summary-age");
-    get("dl-results-tab").hidden = false;
-
-    function choose(id, value) {
-      get(id).value = value;
-      get(id).dispatchEvent(new Event("change"));
-    }
-
-    function inspect(item) {
-      const {section, subset, cycle, worst} = item;
-      const tab = section === "multi" ? "mp" : section === "rolling" ? "rolling" : "rul";
-      get("dl-" + tab + "-tab").click();
-      if (tab === "rolling") {
-        choose("rol-model", attention);
-        choose("rol-compare", "Notebook 28 · Hybrid");
-        choose("rol-cohort-filter", "All");
-        choose("rol-stage", stages[Object.keys(stageLabels).indexOf(subset)]);
-        get("rol-error-view").checked = true;
-        get("rol-worst").click();
-      } else if (tab === "mp") {
-        choose("mp-batch", item.batch);
-        choose("mp-cycle", subset === "overall" ? "all" : subset);
-        choose("mp-model", attention);
-        choose("mp-record", worst + "@" + cycle);
-      } else {
-        choose("rul-split", section === "early" ? "loco22" : "fixed4");
-        choose("rul-protocol", item.protocol);
-        choose("rul-cycle", subset);
-        choose("rul-model", attention);
-        choose("rul-battery", worst);
-      }
-      get("dl-" + tab + "-tab").focus({preventScroll: true});
-      get("dl-tabs").scrollIntoView({block: "start"});
-    }
-
-    function span(text) {
-      const element = document.createElement("span");
-      element.textContent = text;
-      return element;
-    }
-
-    function render(id, group, title, label) {
-      const mixed = id === "multi", key = mixed ? "mape" : "mae";
-      const header = document.createElement("div");
-      header.className = "summary-labels";
-      header.append(...[title, mixed ? "MAPE" : "MAE (cycles)", "Max (cycles)", "Reduction"].map(span));
-      const buttons = group.map(item => {
-        const button = document.createElement("button");
-        button.type = "button";
-        const now = item.current[key], before = item.previous[key];
-        const value = mixed ? percentage : format;
-        const change = span(value(before) + " → ");
-        const score = document.createElement("strong");
-        score.textContent = value(now);
-        if (now >= (mixed ? 3 : 7)) score.className = "miss";
-        change.append(score);
-        const reduction = 100 * (1 - now / before);
-        const gain = span(format(reduction, 1) + "%");
-        const meter = span("");
-        meter.className = "dl-meter";
-        const bar = span("");
-        bar.style.width = Math.max(0, reduction) + "%";
-        meter.append(bar);
-        gain.append(meter);
-        const maximum = span(format(item.current.maximum));
-        if (!mixed && item.current.maximum >= 20) maximum.className = "miss";
-        button.title = "Inspect " + names(item.worst) + " at cycle " + item.cycle +
-          " · Previous max " + cycles(item.previous.maximum);
-        button.append(span(label(item)), change, maximum, gain);
-        button.addEventListener("click", () => inspect(item));
-        return button;
-      });
-      get("summary-" + id).replaceChildren(header, ...buttons);
-    }
-
-    function early() {
-      render("early", comparison.filter(r => r.section === split.value), "Input · Cycle",
-        r => (r.protocol === "current_charge" ? "History + charge" : "History only") + " · " + r.subset);
-    }
-    function multi() {
-      const group = comparison.filter(r => r.section === "multi" && r.subset === age.value);
-      render("multi", group, "Protocol", r => r.batch);
-      const total = group.find(r => r.batch === "All");
-      const misses = group.filter(r => r.batch !== "All" && r.current.mape >= 3).map(r => r.batch);
-      set("summary-note", total.cells + " batteries · " + total.count + " forecasts. " +
-        (misses.length ? "At or above 3% for " + misses.join(", ") + "." :
-          "All five averages are below 3% in this view. Check individual cycles for exceptions."));
-    }
-    split.addEventListener("change", early);
-    age.addEventListener("change", multi);
-    early();
-    multi();
-    render("rolling", comparison.filter(r => r.section === "rolling"), "Stage", r => stageLabels[r.subset]);
-  }
-
   function rulView(rul, early22, cells) {
     const show = chart("rul-chart");
     const showPeer = chart("rul-peer-chart");
@@ -382,7 +285,7 @@
         return;
       }
       const models = [...new Set(rul.records.filter(row => row.protocol === protocol.value).map(row => row.model))];
-      const fallback = [attention, "Hybrid PI-Transformer", ensemble, "Notebook 11"].find(m => models.includes(m));
+      const fallback = [latest, attention, "Hybrid PI-Transformer", ensemble, "Notebook 11"].find(m => models.includes(m));
       const preferred = models.includes(selectedModel.value) ? selectedModel.value : fallback;
       select("rul-model", models.sort((a, b) => a === fallback ? -1 : b === fallback ? 1 : a.localeCompare(b)), preferred);
     }
@@ -469,8 +372,10 @@
       ];
       showPeer({series: peerLines, xRange: [1, until], yRange: range(peerLines), precision: 1});
       const branch = get("rul-branches");
-      branch.hidden = row.model !== attention && row.chargeEol === null;
-      if (row.model === attention) {
+      branch.hidden = row.model !== latest && row.model !== attention && row.chargeEol === null;
+      if (row.model === latest) {
+        branch.textContent = "Early extension · The 3C memory correction uses this split’s training batteries. 2C retains Notebook 29.";
+      } else if (row.model === attention) {
         branch.textContent = "Notebook 29 uses ridge regression for 2C batteries and a hybrid attention model for 3C batteries.";
       } else if (!branch.hidden) {
         const kept = cycle === 100 && rul.weights[cycle]?.[2] === 1
@@ -557,11 +462,12 @@
       const note = name === intervalModel ? " Interval coverage " + percentage(group.cov90) + "." : "";
       set("rol-stage-note", "Errors in cycles. Each battery counts equally in the average. " +
         "The maximum is the largest single miss." + note +
+        (name === latest ? " Notebook 36 refines 3C forecasts. The censored example uses Notebook 29." : "") +
         (name === attention ? " Notebook 29 uses attention for 3C. For 2C, ridge regression estimates end of life using up to 149 completed cycles. Later forecasts count down from that estimate." : ""));
       set("rol-worst", "Inspect largest error · " + names(peak.cell) + " · cycle " + peak.cycle);
 
       // This battery has a known survival floor, but no target for error scoring.
-      const censName = cens.models[name] ? name : rolling.models[0];
+      const censName = cens.models[name] ? name : cens.models[attention] ? attention : Object.keys(cens.models)[0];
       const ends = cens.models[censName].map((p, i) => p + cens.cycles[i]);
       set("rol-censored-summary", names(rolling.censoredCell) + " reached cycle " + cens.lastObs +
         " at " + percentage(cens.lastSoh) + " SOH. Its actual end of life is unknown, so it is excluded from scores. " +
@@ -762,6 +668,7 @@
       });
       set("mp-context", `${names(picked.cell)} (Fold ${picked.fold}, batch ${picked.batch}, cycle ${picked.cycle}): predicted RUL ${format(picked.models[modelName], 1)} vs observed ${format(picked.observed, 1)} cycles` +
         (showCi ? ` (90% CI ${format(picked.lower90, 1)}–${format(picked.upper90, 1)}).` : ".") +
+        (modelName === latest ? " Multi-protocol extension · Only 3C uses the memory correction. Other protocols retain Notebook 29." : "") +
         (modelName === attention && ["RW", "R2.5"].includes(picked.batch)
           ? " Notebook 29 keeps the early end-of-life estimate fixed for this protocol." : "") +
         " Click any point to inspect.");
@@ -966,12 +873,86 @@
     get("dl-soh-panel").addEventListener("study-show", render);
   }
 
+  function finalView(data) {
+    const ds = get("final-cohort"), cell = get("final-cell"), slider = get("final-slider");
+    const show = chart("final-chart"), groups = Object.keys(data);
+    const trace = () => data[ds.value][cell.value];
+    const abs = (r, j = 2) => Math.abs(r[j] - r[1]);
+    const avg = a => a.reduce((s,x) => s+x,0)/a.length;
+    const traces = key => key === "All external"
+      ? groups.filter(k => k !== "XJTU").flatMap(k => Object.values(data[k])) : Object.values(data[key]);
+    rows("final-table", [...groups,"All external"].map(key => {
+      const group = traces(key), points = group.flat();
+      const mae = j => avg(group.map(g => avg(g.map(r => abs(r,j)))));
+      const errors = points.map(r => abs(r)), peak = Math.max(...errors);
+      const [a,b] = key === "XJTU" ? [4,15] : [7,25];
+      return [key, group.length, points.length, format(mae(3),3), format(mae(2),3),
+        format(avg(errors),3), format(peak,3), mae(2)<a && peak<b ? "Met" : "Missed"];
+    }));
+    select("final-cohort",groups,"XJTU");
+    function render() {
+      const g = trace(), i = +slider.value, [t,y,p,old] = g[i];
+      const error = get("final-mode").selectedIndex === 1;
+      set("final-title", names(cell.value)+" · Cycle "+t);
+      set("final-position", (i+1)+" / "+g.length);
+      set("final-truth",cycles(y));
+      set("final-pred",cycles(p));
+      set("final-error",cycles(abs(g[i])));
+      set("final-old",ds.value==="XJTU" ? "Notebook 29" : "Notebook 32");
+      set("final-note","Previous forecast "+cycles(old)+" · Previous error "+cycles(abs(g[i],3))+
+        " · Projected end of life at cycle "+format(t+p,1));
+      get("final-key").hidden = error;
+      const series=[], dots=[];
+      let high=1;
+      for (const [j,color,dash] of [[3,recorded,[5,4]],[1,measured,[]],[2,predicted,[]]]) {
+        if (error && j===1) continue;
+        const points=g.map(r=>[r[0],error ? abs(r,j) : r[j]]);
+        high=Math.max(high,...points.map(v=>v[1]));
+        series.push({points:points.slice(i),color,dash,alpha:.25,thin:true},{points:points.slice(0,i+1),color,dash});
+        dots.push({y:points[i][1],color});
+      }
+      show({series,bands:[],markers:[{x:t,color:muted,dots}],horizontal:[],
+        xRange:[g[0][0],Math.max(g[0][0]+1,g.at(-1)[0])],yRange:[0,Math.ceil(high*1.08)],
+        xLabel:"Issue cycle",yLabel:error?"Absolute error (cycles)":"RUL (cycles)"});
+    }
+    const stop=play("final-play","dl-final-panel",first=>{
+      slider.value=first && slider.value===slider.max ? 0 : +slider.value+1;
+      render();
+      return slider.value!==slider.max;
+    },500);
+    function jump(i=0) {
+      stop();
+      slider.max=trace().length-1;
+      slider.value=i;
+      render();
+    }
+    function change() {
+      const ids=Object.keys(data[ds.value]);
+      select("final-cell",ids,ids[0],names);
+      [...get("final-table").rows].forEach((row,i)=>row.classList.toggle("dl-selected",groups[i]===ds.value));
+      jump();
+    }
+    get("final-worst").onclick=()=>{
+      let peak=-1, index=0;
+      for (const [id,g] of Object.entries(data[ds.value])) g.forEach((r,i)=>{
+        if (abs(r)>peak) {peak=abs(r);cell.value=id;index=i;}
+      });
+      get("final-mode").selectedIndex=1;
+      jump(index);
+    };
+    ds.onchange=change;
+    cell.onchange=()=>jump();
+    slider.oninput=()=>jump(+slider.value);
+    get("final-mode").onchange=render;
+    get("dl-final-panel").addEventListener("study-show",render);
+    change();
+  }
+
   try {
     const payload = JSON.parse(get("dl-data").textContent);
     const prog = payload.prognostics;
     rulView(payload.rul, prog?.early22, payload.soh.cells);
     if (prog) {
-      if (payload.comparison?.length) resultsView(payload.comparison, prog.rolling.stages);
       rollingView(prog.rolling);
       multiprotocolView(prog.multiprotocol);
     } else {
@@ -980,6 +961,10 @@
     }
     sohView(payload.soh);
     get("dl-study").hidden = false;
+    if (payload.final36) {
+      get("dl-final-tab").hidden=false;
+      finalView(payload.final36);
+    }
     tabs("dl-tabs");
     if (location.hash === "#early") get("dl-rul-tab").click();
     if (location.hash === "#soh") get("dl-soh-tab").click();
