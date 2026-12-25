@@ -99,3 +99,5 @@ PYTHONPATH=notebooks_dl python -m lifeguard_rul.benchmark28
 If Notebook 27 outputs are missing, first regenerate them with `PYTHONPATH=notebooks_dl python -m lifeguard_rul.xjtu_temporal_validation`. This repeats the more expensive model search and the separate multi-protocol study.
 
 The primary metric is mean absolute RUL error averaged equally across 22 batteries. The maximum includes all 546 matched forecasts. Development used these same batteries repeatedly. Treat the scores as exploratory until the frozen method is tested on new batteries.
+
+[Notebook 37](37-independent-validation.ipynb) compares rolling RUL against six baselines, including three-shot evaluation on CALCE and MICH. [Results and uncertainty](../reports/lifeguard_validation37/summary.md).
