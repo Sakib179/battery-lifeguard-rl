@@ -8,4 +8,4 @@ __pycache__/
 .ipynb_checkpoints/
 /.venv/
 /.mlflow/
-echo "cache_features.pkl" >> .gitignore
+cache_features.pkl
