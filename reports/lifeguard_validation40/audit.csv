@@ -1,0 +1,243 @@
+dataset,cell_id,status
+CALCE,CALCE_CS2_33,eligible
+CALCE,CALCE_CS2_34,eligible
+CALCE,CALCE_CS2_35,eligible
+CALCE,CALCE_CS2_36,eligible
+CALCE,CALCE_CS2_37,eligible
+CALCE,CALCE_CS2_38,eligible
+CALCE,CALCE_CX2_16,discontinuous cycles
+CALCE,CALCE_CX2_33,eligible
+CALCE,CALCE_CX2_34,eligible
+CALCE,CALCE_CX2_35,eligible
+CALCE,CALCE_CX2_36,eligible
+CALCE,CALCE_CX2_37,eligible
+CALCE,CALCE_CX2_38,eligible
+HNEI,HNEI_18650_NMC_LCO_25C_0-100_0.5-1.5C_a,eligible
+HNEI,HNEI_18650_NMC_LCO_25C_0-100_0.5-1.5C_b,eligible
+HNEI,HNEI_18650_NMC_LCO_25C_0-100_0.5-1.5C_c,eligible
+HNEI,HNEI_18650_NMC_LCO_25C_0-100_0.5-1.5C_d,eligible
+HNEI,HNEI_18650_NMC_LCO_25C_0-100_0.5-1.5C_e,eligible
+HNEI,HNEI_18650_NMC_LCO_25C_0-100_0.5-1.5C_f,eligible
+HNEI,HNEI_18650_NMC_LCO_25C_0-100_0.5-1.5C_g,eligible
+HNEI,HNEI_18650_NMC_LCO_25C_0-100_0.5-1.5C_j,eligible
+HNEI,HNEI_18650_NMC_LCO_25C_0-100_0.5-1.5C_l,eligible
+HNEI,HNEI_18650_NMC_LCO_25C_0-100_0.5-1.5C_n,eligible
+HNEI,HNEI_18650_NMC_LCO_25C_0-100_0.5-1.5C_o,eligible
+HNEI,HNEI_18650_NMC_LCO_25C_0-100_0.5-1.5C_p,eligible
+HNEI,HNEI_18650_NMC_LCO_25C_0-100_0.5-1.5C_s,eligible
+HNEI,HNEI_18650_NMC_LCO_25C_0-100_0.5-1.5C_t,eligible
+MICH,MICH_BLForm10_pouch_NMC_25C_0-100_1-1C_j,eligible
+MICH,MICH_BLForm11_pouch_NMC_25C_0-100_1-1C_a,eligible
+MICH,MICH_BLForm12_pouch_NMC_25C_0-100_1-1C_b,eligible
+MICH,MICH_BLForm13_pouch_NMC_25C_0-100_1-1C_c,eligible
+MICH,MICH_BLForm14_pouch_NMC_25C_0-100_1-1C_d,eligible
+MICH,MICH_BLForm15_pouch_NMC_25C_0-100_1-1C_e,eligible
+MICH,MICH_BLForm16_pouch_NMC_25C_0-100_1-1C_f,eligible
+MICH,MICH_BLForm17_pouch_NMC_25C_0-100_1-1C_g,eligible
+MICH,MICH_BLForm18_pouch_NMC_25C_0-100_1-1C_h,eligible
+MICH,MICH_BLForm19_pouch_NMC_25C_0-100_1-1C_i,eligible
+MICH,MICH_BLForm1_pouch_NMC_45C_0-100_1-1C_a,eligible
+MICH,MICH_BLForm20_pouch_NMC_25C_0-100_1-1C_j,eligible
+MICH,MICH_BLForm2_pouch_NMC_45C_0-100_1-1C_b,eligible
+MICH,MICH_BLForm3_pouch_NMC_45C_0-100_1-1C_c,eligible
+MICH,MICH_BLForm4_pouch_NMC_45C_0-100_1-1C_d,eligible
+MICH,MICH_BLForm5_pouch_NMC_45C_0-100_1-1C_e,eligible
+MICH,MICH_BLForm6_pouch_NMC_45C_0-100_1-1C_f,eligible
+MICH,MICH_BLForm7_pouch_NMC_45C_0-100_1-1C_g,eligible
+MICH,MICH_BLForm8_pouch_NMC_45C_0-100_1-1C_h,eligible
+MICH,MICH_BLForm9_pouch_NMC_45C_0-100_1-1C_i,eligible
+MICH,MICH_MCForm21_pouch_NMC_25C_0-100_1-1C_a,eligible
+MICH,MICH_MCForm22_pouch_NMC_25C_0-100_1-1C_b,eligible
+MICH,MICH_MCForm23_pouch_NMC_25C_0-100_1-1C_c,eligible
+MICH,MICH_MCForm24_pouch_NMC_25C_0-100_1-1C_d,eligible
+MICH,MICH_MCForm25_pouch_NMC_25C_0-100_1-1C_e,eligible
+MICH,MICH_MCForm26_pouch_NMC_25C_0-100_1-1C_f,eligible
+MICH,MICH_MCForm27_pouch_NMC_25C_0-100_1-1C_g,eligible
+MICH,MICH_MCForm28_pouch_NMC_25C_0-100_1-1C_h,eligible
+MICH,MICH_MCForm29_pouch_NMC_25C_0-100_1-1C_i,eligible
+MICH,MICH_MCForm30_pouch_NMC_25C_0-100_1-1C_j,eligible
+MICH,MICH_MCForm31_pouch_NMC_45C_0-100_1-1C_a,eligible
+MICH,MICH_MCForm32_pouch_NMC_45C_0-100_1-1C_b,eligible
+MICH,MICH_MCForm33_pouch_NMC_45C_0-100_1-1C_c,eligible
+MICH,MICH_MCForm34_pouch_NMC_45C_0-100_1-1C_d,eligible
+MICH,MICH_MCForm35_pouch_NMC_45C_0-100_1-1C_e,eligible
+MICH,MICH_MCForm36_pouch_NMC_45C_0-100_1-1C_f,eligible
+MICH,MICH_MCForm37_pouch_NMC_45C_0-100_1-1C_g,eligible
+MICH,MICH_MCForm38_pouch_NMC_45C_0-100_1-1C_h,eligible
+MICH,MICH_MCForm39_pouch_NMC_45C_0-100_1-1C_i,eligible
+MICH,MICH_MCForm40_pouch_NMC_45C_0-100_1-1C_j,eligible
+XJTU,XJTU_2C_battery-1,eligible
+XJTU,XJTU_2C_battery-2,eligible
+XJTU,XJTU_2C_battery-3,eligible
+XJTU,XJTU_2C_battery-4,no observed crossing
+XJTU,XJTU_2C_battery-5,eligible
+XJTU,XJTU_2C_battery-6,eligible
+XJTU,XJTU_2C_battery-7,eligible
+XJTU,XJTU_2C_battery-8,eligible
+XJTU,XJTU_3C_battery-1,eligible
+XJTU,XJTU_3C_battery-10,eligible
+XJTU,XJTU_3C_battery-11,eligible
+XJTU,XJTU_3C_battery-12,eligible
+XJTU,XJTU_3C_battery-13,eligible
+XJTU,XJTU_3C_battery-14,eligible
+XJTU,XJTU_3C_battery-15,eligible
+XJTU,XJTU_3C_battery-2,eligible
+XJTU,XJTU_3C_battery-3,eligible
+XJTU,XJTU_3C_battery-4,eligible
+XJTU,XJTU_3C_battery-5,eligible
+XJTU,XJTU_3C_battery-6,eligible
+XJTU,XJTU_3C_battery-7,eligible
+XJTU,XJTU_3C_battery-8,eligible
+XJTU,XJTU_3C_battery-9,eligible
+XJTU,XJTU_R2.5_battery-1,eligible
+XJTU,XJTU_R2.5_battery-2,eligible
+XJTU,XJTU_R2.5_battery-3,eligible
+XJTU,XJTU_R2.5_battery-4,eligible
+XJTU,XJTU_R2.5_battery-5,eligible
+XJTU,XJTU_R2.5_battery-6,eligible
+XJTU,XJTU_R2.5_battery-7,eligible
+XJTU,XJTU_R2.5_battery-8,eligible
+XJTU,XJTU_R3_battery-1,eligible
+XJTU,XJTU_R3_battery-2,eligible
+XJTU,XJTU_R3_battery-3,eligible
+XJTU,XJTU_R3_battery-4,eligible
+XJTU,XJTU_R3_battery-5,eligible
+XJTU,XJTU_R3_battery-6,eligible
+XJTU,XJTU_R3_battery-7,eligible
+XJTU,XJTU_R3_battery-8,eligible
+XJTU,XJTU_RW_battery-1,eligible
+XJTU,XJTU_RW_battery-2,eligible
+XJTU,XJTU_RW_battery-3,eligible
+XJTU,XJTU_RW_battery-4,event before or at 100
+XJTU,XJTU_RW_battery-5,eligible
+XJTU,XJTU_RW_battery-6,eligible
+XJTU,XJTU_RW_battery-7,eligible
+XJTU,XJTU_RW_battery-8,eligible
+XJTU,XJTU_Sim_satellite_battery-1,event before or at 100
+XJTU,XJTU_Sim_satellite_battery-2,event before or at 100
+XJTU,XJTU_Sim_satellite_battery-3,event before or at 100
+XJTU,XJTU_Sim_satellite_battery-4,event before or at 100
+XJTU,XJTU_Sim_satellite_battery-5,event before or at 100
+XJTU,XJTU_Sim_satellite_battery-6,event before or at 100
+XJTU,XJTU_Sim_satellite_battery-7,event before or at 100
+XJTU,XJTU_Sim_satellite_battery-8,event before or at 100
+SNL,SNL_18650_LFP_15C_0-100_0.5-2C_b,no observed crossing
+SNL,SNL_18650_LFP_25C_0-100_0.5-0.5C_a,no observed crossing
+SNL,SNL_18650_LFP_25C_0-100_0.5-1C_a,no observed crossing
+SNL,SNL_18650_LFP_25C_0-100_0.5-1C_b,invalid capacity
+SNL,SNL_18650_LFP_25C_0-100_0.5-1C_c,no observed crossing
+SNL,SNL_18650_LFP_25C_0-100_0.5-1C_d,no observed crossing
+SNL,SNL_18650_LFP_25C_0-100_0.5-2C_a,no observed crossing
+SNL,SNL_18650_LFP_25C_0-100_0.5-2C_b,no observed crossing
+SNL,SNL_18650_LFP_25C_0-100_0.5-3C_a,eligible
+SNL,SNL_18650_LFP_25C_0-100_0.5-3C_b,eligible
+SNL,SNL_18650_LFP_25C_0-100_0.5-3C_c,eligible
+SNL,SNL_18650_LFP_25C_0-100_0.5-3C_d,eligible
+SNL,SNL_18650_LFP_35C_0-100_0.5-1C_a,no observed crossing
+SNL,SNL_18650_LFP_35C_0-100_0.5-1C_b,eligible
+SNL,SNL_18650_LFP_35C_0-100_0.5-1C_c,no observed crossing
+SNL,SNL_18650_LFP_35C_0-100_0.5-1C_d,no observed crossing
+SNL,SNL_18650_LFP_35C_0-100_0.5-2C_a,eligible
+SNL,SNL_18650_LFP_35C_0-100_0.5-2C_b,eligible
+SNL,SNL_18650_NCA_15C_0-100_0.5-1C_a,eligible
+SNL,SNL_18650_NCA_15C_0-100_0.5-1C_b,eligible
+SNL,SNL_18650_NCA_15C_0-100_0.5-2C_a,eligible
+SNL,SNL_18650_NCA_15C_0-100_0.5-2C_b,eligible
+SNL,SNL_18650_NCA_25C_0-100_0.5-0.5C_a,eligible
+SNL,SNL_18650_NCA_25C_0-100_0.5-0.5C_b,eligible
+SNL,SNL_18650_NCA_25C_0-100_0.5-1C_a,eligible
+SNL,SNL_18650_NCA_25C_0-100_0.5-1C_b,eligible
+SNL,SNL_18650_NCA_25C_0-100_0.5-1C_c,eligible
+SNL,SNL_18650_NCA_25C_0-100_0.5-1C_d,eligible
+SNL,SNL_18650_NCA_25C_0-100_0.5-2C_a,eligible
+SNL,SNL_18650_NCA_25C_0-100_0.5-2C_b,eligible
+SNL,SNL_18650_NCA_25C_20-80_0.5-0.5C_a,event before or at 100
+SNL,SNL_18650_NCA_25C_20-80_0.5-0.5C_b,event before or at 100
+SNL,SNL_18650_NCA_25C_20-80_0.5-0.5C_c,event before or at 100
+SNL,SNL_18650_NCA_25C_20-80_0.5-0.5C_d,event before or at 100
+SNL,SNL_18650_NCA_35C_0-100_0.5-1C_a,eligible
+SNL,SNL_18650_NCA_35C_0-100_0.5-1C_b,eligible
+SNL,SNL_18650_NCA_35C_0-100_0.5-1C_c,eligible
+SNL,SNL_18650_NCA_35C_0-100_0.5-1C_d,eligible
+SNL,SNL_18650_NCA_35C_0-100_0.5-2C_a,eligible
+SNL,SNL_18650_NCA_35C_0-100_0.5-2C_b,eligible
+SNL,SNL_18650_NMC_15C_0-100_0.5-1C_a,eligible
+SNL,SNL_18650_NMC_15C_0-100_0.5-1C_b,eligible
+SNL,SNL_18650_NMC_15C_0-100_0.5-2C_a,eligible
+SNL,SNL_18650_NMC_15C_0-100_0.5-2C_b,eligible
+SNL,SNL_18650_NMC_25C_0-100_0.5-0.5C_b,eligible
+SNL,SNL_18650_NMC_25C_0-100_0.5-1C_a,eligible
+SNL,SNL_18650_NMC_25C_0-100_0.5-1C_b,eligible
+SNL,SNL_18650_NMC_25C_0-100_0.5-1C_c,eligible
+SNL,SNL_18650_NMC_25C_0-100_0.5-1C_d,eligible
+SNL,SNL_18650_NMC_25C_0-100_0.5-2C_a,eligible
+SNL,SNL_18650_NMC_25C_0-100_0.5-2C_b,eligible
+SNL,SNL_18650_NMC_25C_0-100_0.5-3C_a,eligible
+SNL,SNL_18650_NMC_25C_0-100_0.5-3C_b,eligible
+SNL,SNL_18650_NMC_25C_0-100_0.5-3C_c,eligible
+SNL,SNL_18650_NMC_25C_0-100_0.5-3C_d,eligible
+SNL,SNL_18650_NMC_35C_0-100_0.5-1C_a,eligible
+SNL,SNL_18650_NMC_35C_0-100_0.5-1C_b,eligible
+SNL,SNL_18650_NMC_35C_0-100_0.5-1C_c,eligible
+SNL,SNL_18650_NMC_35C_0-100_0.5-1C_d,eligible
+SNL,SNL_18650_NMC_35C_0-100_0.5-2C_a,eligible
+SNL,SNL_18650_NMC_35C_0-100_0.5-2C_b,eligible
+MICH_EXP,MICH_01R_pouch_NMC_25C_0-100_0.2-0.2C,eligible
+MICH_EXP,MICH_02C_pouch_NMC_-5C_0-100_0.2-0.2C,eligible
+MICH_EXP,MICH_03H_pouch_NMC_45C_0-100_0.2-0.2C,no observed crossing
+MICH_EXP,MICH_04R_pouch_NMC_25C_0-100_1.5-1.5C,eligible
+MICH_EXP,MICH_05C_pouch_NMC_-5C_0-100_1.5-1.5C,event before or at 100
+MICH_EXP,MICH_06H_pouch_NMC_45C_0-100_1.5-1.5C,eligible
+MICH_EXP,MICH_07R_pouch_NMC_25C_0-100_2-2C,eligible
+MICH_EXP,MICH_08C_pouch_NMC_-5C_0-100_2-2C,event before or at 100
+MICH_EXP,MICH_09H_pouch_NMC_45C_0-100_2-2C,event before or at 100
+MICH_EXP,MICH_10R_pouch_NMC_25C_0-100_0.2-1.5C,eligible
+MICH_EXP,MICH_11C_pouch_NMC_-5C_0-100_0.2-1.5C,event before or at 100
+MICH_EXP,MICH_12H_pouch_NMC_45C_0-100_0.2-1.5C,eligible
+MICH_EXP,MICH_13R_pouch_NMC_25C_50-100_0.2-0.2C,event before or at 100
+MICH_EXP,MICH_14C_pouch_NMC_-5C_50-100_0.2-0.2C,event before or at 100
+MICH_EXP,MICH_15H_pouch_NMC_45C_50-100_0.2-0.2C,event before or at 100
+MICH_EXP,MICH_16R_pouch_NMC_25C_50-100_0.2-1.5C,event before or at 100
+MICH_EXP,MICH_17C_pouch_NMC_-5C_50-100_0.2-1.5C,event before or at 100
+MICH_EXP,MICH_18H_pouch_NMC_45C_50-100_0.2-1.5C,event before or at 100
+Stanford,Stanford_Nova_Regular_191,eligible
+Stanford,Stanford_Nova_Regular_192,eligible
+Stanford,Stanford_Nova_Regular_193,eligible
+Stanford,Stanford_Nova_Regular_194,eligible
+Stanford,Stanford_Nova_Regular_195,eligible
+Stanford,Stanford_Nova_Regular_196,eligible
+Stanford,Stanford_Nova_Regular_198,eligible
+Stanford,Stanford_Nova_Regular_199,eligible
+Stanford,Stanford_Nova_Regular_200,eligible
+Stanford,Stanford_Nova_Regular_201,eligible
+Stanford,Stanford_Nova_Regular_202,eligible
+Stanford,Stanford_Nova_Regular_203,eligible
+Stanford,Stanford_Nova_Regular_204,eligible
+Stanford,Stanford_Nova_Regular_205,eligible
+Stanford,Stanford_Nova_Regular_206,eligible
+Stanford,Stanford_Nova_Regular_207,eligible
+Stanford,Stanford_Nova_Regular_208,eligible
+Stanford,Stanford_Nova_Regular_209,eligible
+Stanford,Stanford_Nova_Regular_210,eligible
+Stanford,Stanford_Nova_Regular_211,eligible
+Stanford,Stanford_Nova_Regular_212,eligible
+Stanford,Stanford_Nova_Regular_213,eligible
+Stanford,Stanford_Nova_Regular_214,eligible
+Stanford,Stanford_Nova_Regular_215,eligible
+Stanford,Stanford_Nova_Regular_216,eligible
+Stanford,Stanford_Nova_Regular_217,eligible
+Stanford,Stanford_Nova_Regular_219,eligible
+Stanford,Stanford_Nova_Regular_220,eligible
+Stanford,Stanford_Nova_Regular_221,eligible
+Stanford,Stanford_Nova_Regular_222,eligible
+Stanford,Stanford_Nova_Regular_223,eligible
+Stanford,Stanford_Nova_Regular_224,eligible
+Stanford,Stanford_Nova_Regular_225,eligible
+Stanford,Stanford_Nova_Regular_226,eligible
+Stanford,Stanford_Nova_Regular_227,eligible
+Stanford,Stanford_Nova_Regular_228,eligible
+Stanford,Stanford_Nova_Regular_229,eligible
+Stanford,Stanford_Nova_Regular_230,eligible
+Stanford,Stanford_Nova_Regular_Ref_100,eligible
+Stanford,Stanford_Nova_Regular_Ref_101,eligible
+Stanford,Stanford_Nova_Regular_Ref_102,eligible

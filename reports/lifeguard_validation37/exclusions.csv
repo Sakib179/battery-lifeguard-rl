@@ -1,0 +1,5 @@
+dataset,cell_id,reason
+CALCE,CALCE_CS2_34,"('CALCE_CS2_34', 261, 'missing charge phase', np.float64(4.273362159729004))"
+CALCE,CALCE_CX2_16,"('CALCE_CX2_16', 1, 'no valid discharge')"
+CALCE,CALCE_CX2_33,"('CALCE_CX2_33', 1, 'no valid discharge')"
+CALCE,CALCE_CX2_35,"('CALCE_CX2_35', 2, 'no valid discharge')"

@@ -1,5 +1,15 @@
 # Battery health and lifetime notebooks
 
+[Notebook 42](42-attention-rul-validation.ipynb) compares temporal and channel Transformers, kernel attention and fixed blends against matched XJTU and external RUL benchmarks. It displays saved results by default. Set `RUN_TRAINING = True` to rerun the experiments sequentially in Python Work. [Evaluation and results](../reports/lifeguard_validation42/summary.md)
+
+[Notebook 41](41-stanford-transfer.ipynb) checks 143 new Stanford cells after excluding overlapping IDs. [Transfer results](../reports/lifeguard_validation41/summary.md).
+
+[Notebook 40](40-cross-archive-transfer.ipynb) evaluates three additional archives and compares XJTU challengers. [Transfer audit](../reports/lifeguard_validation40/summary.md).
+
+[Notebook 39](39-short-range-transfer.ipynb) compares short RUL intervals and supervised transfer. [Results and limitations](../reports/lifeguard_validation39/summary.md). Run after Notebook 38.
+
+[Notebook 38](38-rul-uncertainty.ipynb) tests ten-cycle RUL ranges and adaptive intervals across early, rolling and multi-protocol tasks, including HUST transfer. [Results and limitations](../reports/lifeguard_validation38/summary.md). Run after Notebook 37.
+
 [Notebook 36](36-voltage-thermal-rul.ipynb) checks 1,884 development forecasts. [Results and sensitivity](../reports/lifeguard_sdu_posterior_results/README.md#notebook-36-development-benchmark). Run after Notebook 35.
 
 [Notebook 35](35-rolling-rul-benchmark.ipynb) combines XJTU and external RUL. [Development report](../reports/lifeguard_sdu_posterior_results/README.md). Rebuild from the project root with `PYTHONPATH=notebooks_dl python -m lifeguard_rul.benchmark35`.

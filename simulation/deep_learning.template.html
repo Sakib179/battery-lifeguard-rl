@@ -17,7 +17,7 @@
     </nav>
     <header>
       <h1>Deep learning replay</h1>
-      <p>Replay saved forecasts from XJTU and five external cohorts and compare them with measured battery health and remaining life.</p>
+      <p>Replay saved forecasts from XJTU and external battery cohorts and compare them with measured battery health and remaining life.</p>
     </header>
 
     <noscript><p>Enable JavaScript to replay the saved predictions.</p></noscript>
@@ -30,7 +30,39 @@
         <button id="dl-rolling-tab" type="button" role="tab" aria-controls="dl-rolling-panel" aria-selected="false">Rolling RUL</button>
         <button id="dl-mp-tab" type="button" role="tab" aria-controls="dl-mp-panel" aria-selected="false">Multi-Protocol (46 Cells)</button>
         <button id="dl-soh-tab" type="button" role="tab" aria-controls="dl-soh-panel" aria-selected="false">Current SOH</button>
+        <button id="dl-attention-tab" type="button" role="tab" aria-controls="dl-attention-panel" aria-selected="false" hidden>Notebook 42 · RUL comparison</button>
       </div>
+
+      <section id="dl-attention-panel" role="tabpanel" aria-labelledby="dl-attention-tab" hidden>
+        <section class="study-panel">
+          <h2>Previous RUL models and attention</h2>
+          <p class="dl-detail">Errors are in cycles. Lower is better. MAE gives each battery equal weight. Zero-shot runs used no labeled batteries from the target dataset.</p>
+          <div class="study-scroll"><table class="dl-compact-table">
+            <thead><tr><th scope="col">Evaluation</th><th scope="col">Setting</th><th scope="col">Batteries</th><th scope="col">Previous MAE</th><th scope="col">Attention MAE</th><th scope="col">Previous worst</th><th scope="col">Attention worst</th></tr></thead>
+            <tbody id="attention-table"></tbody>
+          </table></div>
+        </section>
+        <div class="study-panel dl-settings dl-rolling-settings">
+          <label>Evaluation<select id="attention-cohort"></select></label>
+          <label>Battery<select id="attention-cell"></select></label>
+          <label>Chart<select id="attention-mode"><option>Remaining life</option><option>Absolute error</option></select></label>
+          <div class="dl-controls"><button id="attention-play" class="study-primary" type="button">Play</button></div>
+        </div>
+        <section class="study-panel dl-chart-panel">
+          <h2 id="attention-title">Forecast replay</h2>
+          <p class="dl-detail" id="attention-method"></p>
+          <div class="dl-legend">
+            <span class="dl-key dl-key-measured" id="attention-measured">Measured RUL</span>
+            <span class="dl-key dl-key-actual">Previous model</span>
+            <span class="dl-key dl-key-model">Attention model</span>
+          </div>
+          <canvas id="attention-chart" class="dl-chart" role="img" aria-label="Previous and attention forecasts for the selected battery"></canvas>
+          <label class="dl-slider">Forecast checkpoint <output id="attention-position" for="attention-slider"></output>
+            <input type="range" id="attention-slider" min="0" value="0">
+          </label>
+          <p class="dl-detail" id="attention-detail"></p>
+        </section>
+      </section>
 
       <section id="dl-final-panel" role="tabpanel" aria-labelledby="dl-final-tab" hidden>
         <div class="study-panel dl-settings dl-rolling-settings">

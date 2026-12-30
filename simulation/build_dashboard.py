@@ -520,6 +520,8 @@ def main():
             dl_link = '<a href="deep-learning.html#soh">Notebook 30 · Current SOH</a> ' + dl_link
         if deep_learning.get("final36"):
             dl_link = '<a href="deep-learning.html#final">Notebook 36 · RUL</a> ' + dl_link
+        if deep_learning.get("attention42"):
+            dl_link = '<a href="deep-learning.html#attention">Notebook 42 · RUL comparison</a> ' + dl_link
         print(f"Wrote simulation/deep-learning.html with {len(deep_learning['soh']['cells'])} battery histories")
     elif (HERE / "deep-learning.html").is_file():
         dl_link = '<a href="deep-learning.html">Deep learning replay</a>'

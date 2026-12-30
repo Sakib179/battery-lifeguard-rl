@@ -948,6 +948,72 @@
     change();
   }
 
+  function attentionView(cohorts) {
+    const labels = Object.keys(cohorts);
+    const cohort = get("attention-cohort"), cell = get("attention-cell");
+    const slider = get("attention-slider"), mode = get("attention-mode");
+    const show = chart("attention-chart");
+    const trace = () => cohorts[cohort.value].traces[cell.value];
+    rows("attention-table", labels.map(label => {
+      const entry = cohorts[label];
+      return [label, entry.split, Object.keys(entry.traces).length,
+        ...entry.mae.map(value => format(value)), ...entry.worst.map(value => format(value))];
+    }));
+    select("attention-cohort", labels, labels[0]);
+
+    function render() {
+      const data = trace(), index = Number(slider.value);
+      const [issue, truth, previous, current] = data[index];
+      const error = mode.selectedIndex === 1;
+      set("attention-title", names(cell.value) + " · Cycle " + issue);
+      set("attention-position", (index + 1) + " / " + data.length);
+      set("attention-method", cohorts[cohort.value].note);
+      set("attention-detail", "Measured " + cycles(truth) +
+        " · Previous forecast " + cycles(previous) + " (error " + format(Math.abs(previous - truth)) + ")" +
+        " · Attention forecast " + cycles(current) + " (error " + format(Math.abs(current - truth)) + ")");
+      get("attention-measured").hidden = error;
+      const series = [], dots = [];
+      let max = 1;
+      for (const [column, color, dash] of [[1, measured, []], [2, recorded, [5, 4]], [3, predicted, []]]) {
+        if (error && column === 1) continue;
+        const points = data.map(row => [row[0], error ? Math.abs(row[column] - row[1]) : row[column]]);
+        max = Math.max(max, ...points.map(point => point[1]));
+        series.push({points: points.slice(index), color, dash, alpha: .25, thin: true},
+          {points: points.slice(0, index + 1), color, dash});
+        dots.push({y: points[index][1], color});
+      }
+      show({series, markers: [{x: issue, color: muted, dots}],
+        xRange: [data[0][0], Math.max(data[0][0] + 1, data.at(-1)[0])],
+        yRange: [0, Math.ceil(max * 1.08)], xLabel: "Issue cycle",
+        yLabel: error ? "Absolute error (cycles)" : "RUL (cycles)"});
+    }
+    const stop = play("attention-play", "dl-attention-panel", first => {
+      slider.value = first && slider.value === slider.max ? 0 : Number(slider.value) + 1;
+      render();
+      return slider.value !== slider.max;
+    }, 500);
+    function reset() {
+      stop();
+      slider.max = trace().length - 1;
+      slider.value = 0;
+      get("attention-play").disabled = trace().length < 2;
+      render();
+    }
+    function changeCohort() {
+      const cells = Object.keys(cohorts[cohort.value].traces);
+      select("attention-cell", cells, cells[0], names);
+      [...get("attention-table").rows].forEach((row, index) =>
+        row.classList.toggle("dl-selected", labels[index] === cohort.value));
+      reset();
+    }
+    cohort.onchange = changeCohort;
+    cell.onchange = reset;
+    mode.onchange = render;
+    slider.oninput = () => { stop(); render(); };
+    get("dl-attention-panel").addEventListener("study-show", render);
+    changeCohort();
+  }
+
   try {
     const payload = JSON.parse(get("dl-data").textContent);
     const prog = payload.prognostics;
@@ -965,7 +1031,12 @@
       get("dl-final-tab").hidden=false;
       finalView(payload.final36);
     }
+    if (Object.keys(payload.attention42 || {}).length) {
+      get("dl-attention-tab").hidden = false;
+      attentionView(payload.attention42);
+    }
     tabs("dl-tabs");
+    if (location.hash === "#attention" && !get("dl-attention-tab").hidden) get("dl-attention-tab").click();
     if (location.hash === "#early") get("dl-rul-tab").click();
     if (location.hash === "#soh") get("dl-soh-tab").click();
     if (prog && location.hash === "#rolling") get("dl-rolling-tab").click();

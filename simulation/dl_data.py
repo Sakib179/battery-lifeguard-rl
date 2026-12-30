@@ -665,6 +665,11 @@ def load_dl_replay():
         payload["prognostics"] = prognostics
         payload["comparison"] = attention_comparison()
     payload["final36"] = load_final36()
+    if __package__:
+        from .attention_data import load_attention_replay
+    else:
+        from attention_data import load_attention_replay
+    payload["attention42"] = load_attention_replay()
     return payload
 
 
